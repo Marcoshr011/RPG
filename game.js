@@ -804,13 +804,38 @@ function fecharMochila() {
   document.getElementById("painel-mochila").classList.add("oculto");
 }
 
-// Sorteia e anuncia a próxima ação do inimigo no início de cada turno do jogador
+// Retorna os pesos de ação conforme o arquétipo do inimigo
+function pesosDoInimigo(nome) {
+  if (nome.includes("Lich") || nome.includes("Vampiro")) {
+    return { normal: 30, pesado: 20, defesa: 15, maldicao: 35 }; // Conjurador
+  }
+  if (nome.includes("Esqueleto") || nome.includes("Cavaleiro")) {
+    return { normal: 40, pesado: 20, defesa: 35, maldicao: 5 };  // Defensivo
+  }
+  return { normal: 50, pesado: 35, defesa: 10, maldicao: 5 };    // Agressivo
+}
+
+// Sorteia a próxima ação com pesos por arquétipo, sem repetir Golpe Pesado ou Defesa seguidos, e atualiza a tela
 function sortearIntencao() {
-  const sorteio = Math.random();
-  if (sorteio < 0.45) inimigo.intencao = "normal";
-  else if (sorteio < 0.70) inimigo.intencao = "pesado";
-  else if (sorteio < 0.85) inimigo.intencao = "defesa";
-  else inimigo.intencao = "maldicao";
+  const anterior = inimigo.intencao;
+  const pesos = pesosDoInimigo(inimigo.nome);
+
+  if (anterior === "pesado") pesos.pesado = 0;
+  if (anterior === "defesa") pesos.defesa = 0;
+
+  const total = Object.values(pesos).reduce((soma, p) => soma + p, 0);
+  let alvo = Math.random() * total;
+
+  for (const [acao, peso] of Object.entries(pesos)) {
+    if (peso <= 0) continue;
+    alvo -= peso;
+    if (alvo <= 0) {
+      inimigo.intencao = acao;
+      break;
+    }
+  }
+
+  atualizarIntencaoInimigo();
 }
 
 function atualizarIntencaoInimigo() {
