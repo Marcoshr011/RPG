@@ -387,143 +387,226 @@ function cenarioSVG(indice) {
   return fundos[indice % fundos.length];
 }
 
-// Avatar SVG de cada uma das 6 classes com a arma equipada na mão
+// Avatar SVG do herói (costas / ângulo 3/4, escala maior) com gradientes, capa, armadura e arma empunhada
 function avatarJogadorSVG() {
   const classe = jogador.classe.nome;
-  const corArmadura = jogador.armadura ? "#94a3b8" : "#5c4938";
-  const corManto = {
-    "Guerreiro": "#991b1b",
-    "Elfo":      "#166534",
-    "Anão":      "#92400e",
-    "Mago":      "#1e40af",
-    "Druida":    "#14532d",
-    "Paladino":  "#b45309",
-  }[classe] || "#5c4938";
+  const temArmadura = Boolean(jogador.armadura);
+  const paleta = {
+    "Guerreiro": { capa: "#7f1d1d", capaEscura: "#450a0a", armadura: temArmadura ? "#94a3b8" : "#64748b" },
+    "Elfo":      { capa: "#14532d", capaEscura: "#052e16", armadura: temArmadura ? "#94a3b8" : "#3f6212" },
+    "Anão":      { capa: "#78350f", capaEscura: "#451a03", armadura: temArmadura ? "#cbd5e1" : "#78716c" },
+    "Mago":      { capa: "#1e3a8a", capaEscura: "#0f172a", armadura: temArmadura ? "#64748b" : "#312e81" },
+    "Druida":    { capa: "#166534", capaEscura: "#052e16", armadura: temArmadura ? "#84cc16" : "#4d7c0f" },
+    "Paladino":  { capa: "#92400e", capaEscura: "#451a03", armadura: temArmadura ? "#fde047" : "#cbd5e1" },
+  }[classe] || { capa: "#44403c", capaEscura: "#1c1917", armadura: "#78716c" };
 
-  const armas = {
-    "Espada":        `<path d="M84 72 L108 32" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/><path d="M80 65 L92 73" stroke="#d4af37" stroke-width="4"/>`,
-    "Arco":          `<path d="M88 30 Q108 58 88 86" fill="none" stroke="#d4af37" stroke-width="4"/><line x1="88" y1="30" x2="88" y2="86" stroke="#cbd5e1" stroke-width="1.5"/>`,
-    "Machado":       `<line x1="82" y1="78" x2="102" y2="34" stroke="#92400e" stroke-width="4"/><path d="M96 34 C112 34 114 54 94 52 Z" fill="#cbd5e1"/>`,
-    "Cajado":        `<line x1="92" y1="95" x2="92" y2="28" stroke="#78350f" stroke-width="4"/><circle cx="92" cy="26" r="7" fill="#38bdf8"/>`,
-    "Adagas/Garras": `<path d="M80 66 L106 54 M82 74 L108 66" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>`,
-    "Martelo":       `<line x1="84" y1="80" x2="100" y2="38" stroke="#78350f" stroke-width="4"/><rect x="88" y="28" width="22" height="14" rx="2" fill="#d4af37"/>`,
+  const cabecas = {
+    "Guerreiro": `
+      <path d="M40 42 C38 22 68 20 68 42 L64 48 L42 48 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M50 18 Q54 8 60 18 L57 26 Z" fill="#dc2626" stroke="#0b0908" stroke-width="1.5"/>`,
+    "Elfo": `
+      <path d="M38 44 Q52 16 68 44 L64 52 L40 52 Z" fill="url(#manto)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M64 34 L76 28 L66 40 Z" fill="#e7c6a5" stroke="#0b0908" stroke-width="1.5"/>`,
+    "Anão": `
+      <path d="M39 42 C39 24 69 24 69 42 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M40 31 L27 18 Q36 22 43 27 Z M68 31 L81 18 Q72 22 65 27 Z" fill="url(#ouro)" stroke="#0b0908" stroke-width="1.5"/>`,
+    "Mago": `
+      <path d="M32 42 L53 8 L74 42 Z" fill="url(#manto)" stroke="#0b0908" stroke-width="2"/>
+      <ellipse cx="53" cy="42" rx="26" ry="6" fill="#172554" stroke="#0b0908" stroke-width="2"/>`,
+    "Druida": `
+      <path d="M40 44 C40 26 66 26 66 44 Z" fill="url(#manto)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M44 29 L33 13 M38 21 L32 23 M62 29 L73 13 M68 21 L74 23" stroke="#854d0e" stroke-width="3.5" stroke-linecap="round"/>`,
+    "Paladino": `
+      <circle cx="53" cy="36" r="22" fill="url(#brilhoMagico)" opacity="0.55"/>
+      <path d="M39 43 C38 21 68 21 68 43 L64 49 L42 49 Z" fill="url(#ouro)" stroke="#0b0908" stroke-width="2"/>`,
   };
 
-  const chapeus = {
-    "Guerreiro": `<path d="M44 36 C44 20 76 20 76 36 Z" fill="#94a3b8"/><rect x="52" y="30" width="16" height="4" fill="#1e293b"/>`,
-    "Elfo":      `<path d="M43 38 L60 16 L77 38 Z" fill="#166534"/>`,
-    "Anão":      `<path d="M44 36 C44 22 76 22 76 36 Z" fill="#94a3b8"/><path d="M44 28 L34 18 M76 28 L86 18" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><path d="M48 42 Q60 62 72 42" fill="#b45309"/>`,
-    "Mago":      `<path d="M40 38 L60 10 L80 38 Z" fill="#1d4ed8"/><ellipse cx="60" cy="38" rx="24" ry="5" fill="#1e3a8a"/>`,
-    "Druida":    `<path d="M46 28 L36 14 M74 28 L84 14" stroke="#854d0e" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#4ade80"/>`,
-    "Paladino":  `<circle cx="60" cy="33" r="20" fill="none" stroke="#facc15" stroke-width="2" opacity="0.7"/><path d="M45 36 C45 20 75 20 75 36 Z" fill="#d4af37"/>`,
+  const armas = {
+    "Espada": `
+      <path d="M78 70 L109 22 L113 26 L84 74 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="1.8"/>
+      <path d="M74 63 L89 75" stroke="url(#ouro)" stroke-width="5" stroke-linecap="round"/>`,
+    "Arco": `
+      <path d="M84 22 Q114 54 84 86" fill="none" stroke="url(#ouro)" stroke-width="5" stroke-linecap="round"/>
+      <line x1="84" y1="22" x2="84" y2="86" stroke="#e2e8f0" stroke-width="1.5"/>
+      <line x1="70" y1="54" x2="112" y2="54" stroke="#e2e8f0" stroke-width="2.5"/>`,
+    "Machado": `
+      <line x1="76" y1="80" x2="102" y2="26" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M95 28 C117 24 118 54 92 48 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>`,
+    "Cajado": `
+      <line x1="88" y1="98" x2="96" y2="26" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="96" cy="24" r="14" fill="url(#brilhoMagico)"/>
+      <circle cx="96" cy="24" r="6" fill="#7dd3fc" stroke="#0b0908" stroke-width="1.5"/>`,
+    "Adagas/Garras": `
+      <path d="M74 64 L106 46 L94 64 Z M78 74 L110 60 L96 76 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="1.8"/>`,
+    "Martelo": `
+      <line x1="78" y1="82" x2="100" y2="30" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+      <rect x="86" y="20" width="26" height="16" rx="3" transform="rotate(-20 99 28)" fill="url(#ouro)" stroke="#0b0908" stroke-width="2"/>`,
   };
 
   return `<svg viewBox="0 0 120 120">
-    <!-- Capa / Manto -->
-    <path d="M42 48 L30 105 L78 105 L74 48 Z" fill="${corManto}"/>
-    <!-- Corpo / Armadura -->
-    <rect x="44" y="48" width="32" height="40" rx="8" fill="${corArmadura}" stroke="#d4af37" stroke-width="1.5"/>
-    <!-- Pernas -->
-    <rect x="47" y="86" width="10" height="22" rx="3" fill="#292524"/>
-    <rect x="63" y="86" width="10" height="22" rx="3" fill="#292524"/>
-    <!-- Cabeça + Elmo/Chapéu -->
-    <circle cx="60" cy="36" r="13" fill="#e7c6a5"/>
-    ${chapeus[classe] || ""}
-    <!-- Braço + Arma equipada -->
-    <line x1="74" y1="56" x2="88" y2="68" stroke="${corArmadura}" stroke-width="7" stroke-linecap="round"/>
+    <defs>
+      <linearGradient id="manto" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${paleta.capa}"/>
+        <stop offset="100%" stop-color="${paleta.capaEscura}"/>
+      </linearGradient>
+      <linearGradient id="aco" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f1f5f9"/>
+        <stop offset="55%" stop-color="${paleta.armadura}"/>
+        <stop offset="100%" stop-color="#1e293b"/>
+      </linearGradient>
+      <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="55%" stop-color="#d4af37"/>
+        <stop offset="100%" stop-color="#78350f"/>
+      </linearGradient>
+      <radialGradient id="brilhoMagico">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- Capa esvoaçante vista de costas (ângulo 3/4) -->
+    <path d="M36 46 Q24 82 18 112 L74 112 Q72 80 68 46 Z" fill="url(#manto)" stroke="#0b0908" stroke-width="2"/>
+    <path d="M40 54 Q34 82 30 108 M56 54 Q56 82 58 108" stroke="rgba(0,0,0,0.45)" stroke-width="2" fill="none"/>
+
+    <!-- Ombros e costas armaduradas -->
+    <path d="M32 52 Q53 42 74 52 L70 84 L36 84 Z" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>
+    <ellipse cx="33" cy="54" rx="10" ry="8" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>
+    <ellipse cx="73" cy="54" rx="10" ry="8" fill="url(#aco)" stroke="#0b0908" stroke-width="2"/>
+
+    <!-- Escudo/braço esquerdo na frente-esquerda -->
+    <path d="M18 54 L36 52 L34 80 L20 76 Z" fill="url(#manto)" stroke="url(#ouro)" stroke-width="2"/>
+
+    <!-- Cabeça de costas/3-4 -->
+    ${cabecas[classe] || ""}
+
+    <!-- Braço direito empunhando a arma -->
+    <path d="M72 56 L86 70" stroke="url(#aco)" stroke-width="9" stroke-linecap="round"/>
     ${armas[jogador.classe.arma.tipo] || ""}
   </svg>`;
 }
 
-// Avatar SVG para cada tipo de inimigo comum e Boss (olhando para o jogador)
+// Avatar SVG dos inimigos e Bosses (vistos de frente, postura ameaçadora)
 function avatarInimigoSVG() {
   const nome = inimigo.nome;
 
+  const defs = `<defs>
+    <linearGradient id="peleGoblin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#365314"/>
+    </linearGradient>
+    <linearGradient id="osso" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="ferroEscuro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b"/><stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="fogoDemonio" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#450a0a"/>
+    </linearGradient>
+    <radialGradient id="auraBoss">
+      <stop offset="0%" stop-color="#dc2626" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </radialGradient>
+  </defs>`;
+
   if (nome.includes("Rei Goblin")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M42 22 L48 10 L60 20 L72 10 L78 22 Z" fill="#facc15"/>
-      <path d="M36 38 L22 30 L38 46 M84 38 L98 30 L82 46" fill="#4d7c0f"/>
-      <rect x="38" y="46" width="44" height="46" rx="10" fill="#365314" stroke="#facc15" stroke-width="2"/>
-      <circle cx="60" cy="36" r="15" fill="#65a30d"/>
-      <circle cx="53" cy="34" r="3" fill="#ef4444"/><circle cx="67" cy="34" r="3" fill="#ef4444"/>
-      <line x1="34" y1="68" x2="14" y2="34" stroke="#78350f" stroke-width="5"/><circle cx="14" cy="32" r="9" fill="#94a3b8"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="60" r="52" fill="url(#auraBoss)"/>
+      <path d="M30 48 L22 108 L98 108 L90 48 Z" fill="#3f6212" stroke="#0b0908" stroke-width="2"/>
+      <path d="M36 46 Q60 36 84 46 L82 90 L38 90 Z" fill="url(#ferroEscuro)" stroke="#facc15" stroke-width="2"/>
+      <path d="M36 34 L16 24 L35 44 M84 34 L104 24 L85 44" fill="url(#peleGoblin)" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="60" cy="36" r="16" fill="url(#peleGoblin)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M44 22 L49 8 L60 18 L71 8 L76 22 Z" fill="#facc15" stroke="#0b0908" stroke-width="1.8"/>
+      <circle cx="53" cy="35" r="3" fill="#ef4444"/><circle cx="67" cy="35" r="3" fill="#ef4444"/>
+      <path d="M51 44 Q60 49 69 44" stroke="#0b0908" stroke-width="2" fill="none"/>
+      <line x1="28" y1="74" x2="12" y2="30" stroke="#78350f" stroke-width="5"/><circle cx="12" cy="28" r="10" fill="url(#ferroEscuro)" stroke="#0b0908" stroke-width="2"/>
     </svg>`;
   }
   if (nome.includes("Aranha")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M42 62 L14 42 L8 68 M42 70 L12 66 L10 92 M78 62 L106 42 L112 68 M78 70 L108 66 L110 92" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="60" cy="68" rx="24" ry="20" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
-      <circle cx="50" cy="64" r="3.5" fill="#ef4444"/><circle cx="60" cy="62" r="4" fill="#ef4444"/><circle cx="70" cy="64" r="3.5" fill="#ef4444"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="64" r="50" fill="url(#auraBoss)"/>
+      <path d="M44 58 L16 32 L8 62 M42 66 L10 56 L6 86 M44 74 L18 82 L14 106 M76 58 L104 32 L112 62 M78 66 L110 56 L114 86 M76 74 L102 82 L106 106" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="54" rx="22" ry="18" fill="#0f172a" stroke="#dc2626" stroke-width="2"/>
+      <ellipse cx="60" cy="76" rx="18" ry="15" fill="#1e293b" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="51" cy="72" r="3" fill="#ef4444"/><circle cx="60" cy="69" r="4" fill="#ef4444"/><circle cx="69" cy="72" r="3" fill="#ef4444"/>
+      <path d="M52 84 L55 92 L58 84 M62 84 L65 92 L68 84" fill="#e2e8f0"/>
     </svg>`;
   }
   if (nome.includes("Lich")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M36 46 L26 108 L94 108 L84 46 Z" fill="#312e81" stroke="#f59e0b" stroke-width="1.5"/>
-      <circle cx="60" cy="36" r="14" fill="#e2e8f0"/>
-      <path d="M44 26 L38 10 L54 22 L60 8 L66 22 L82 10 L76 26 Z" fill="#f59e0b"/>
-      <circle cx="54" cy="36" r="3" fill="#38bdf8"/><circle cx="66" cy="36" r="3" fill="#38bdf8"/>
-      <line x1="28" y1="98" x2="28" y2="28" stroke="#64748b" stroke-width="4"/><circle cx="28" cy="24" r="8" fill="#a855f7"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="56" r="52" fill="url(#auraBoss)"/>
+      <path d="M32 48 L22 110 L98 110 L88 48 Z" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2"/>
+      <circle cx="60" cy="36" r="15" fill="url(#osso)" stroke="#0b0908" stroke-width="2"/>
+      <path d="M42 25 L34 6 L52 20 L60 4 L68 20 L86 6 L78 25 Z" fill="#f59e0b" stroke="#0b0908" stroke-width="1.8"/>
+      <circle cx="54" cy="36" r="3.2" fill="#38bdf8"/><circle cx="66" cy="36" r="3.2" fill="#38bdf8"/>
+      <line x1="22" y1="104" x2="22" y2="26" stroke="#64748b" stroke-width="4.5"/><circle cx="22" cy="22" r="9" fill="#a855f7" stroke="#0b0908" stroke-width="1.5"/>
     </svg>`;
   }
   if (nome.includes("Vampiro")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M30 34 L44 50 L40 108 L80 108 L76 50 L90 34 L76 42 L44 42 Z" fill="#881337"/>
-      <rect x="44" y="48" width="32" height="52" rx="6" fill="#1f1218"/>
-      <circle cx="60" cy="36" r="13" fill="#e2e8f0"/>
-      <circle cx="55" cy="34" r="2.5" fill="#ef4444"/><circle cx="65" cy="34" r="2.5" fill="#ef4444"/>
-      <path d="M55 43 L57 47 L59 43 M61 43 L63 47 L65 43" stroke="#fff" stroke-width="1.5"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="56" r="52" fill="url(#auraBoss)"/>
+      <path d="M24 28 L44 48 L36 110 L84 110 L76 48 L96 28 L76 38 L44 38 Z" fill="#881337" stroke="#0b0908" stroke-width="2"/>
+      <path d="M42 48 L78 48 L74 102 L46 102 Z" fill="#18181b" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="60" cy="36" r="14" fill="#e2e8f0" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="54" cy="34" r="2.8" fill="#ef4444"/><circle cx="66" cy="34" r="2.8" fill="#ef4444"/>
+      <path d="M54 44 L56 49 L58 44 M62 44 L64 49 L66 44" fill="#fff"/>
     </svg>`;
   }
   if (nome.includes("Senhor do Abismo")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M40 52 L10 24 L20 68 Z M80 52 L110 24 L100 68 Z" fill="#581c87"/>
-      <path d="M46 26 Q34 8 48 14 M74 26 Q86 8 72 14" stroke="#f87171" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <rect x="40" y="46" width="40" height="54" rx="8" fill="#7f1d1d" stroke="#c084fc" stroke-width="2"/>
-      <circle cx="60" cy="34" r="14" fill="#991b1b"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="58" r="55" fill="url(#auraBoss)"/>
+      <path d="M36 52 L6 16 L18 72 Z M84 52 L114 16 L102 72 Z" fill="#4c1d95" stroke="#0b0908" stroke-width="2"/>
+      <path d="M38 46 L82 46 L78 104 L42 104 Z" fill="url(#fogoDemonio)" stroke="#c084fc" stroke-width="2"/>
+      <path d="M44 26 Q28 4 48 12 M76 26 Q92 4 72 12" stroke="#f87171" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="34" r="15" fill="url(#fogoDemonio)" stroke="#0b0908" stroke-width="2"/>
       <circle cx="54" cy="32" r="3" fill="#fde047"/><circle cx="66" cy="32" r="3" fill="#fde047"/>
     </svg>`;
   }
   if (nome.includes("Morcego")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M46 58 Q20 26 10 56 Q28 60 36 74 Z M74 58 Q100 26 110 56 Q92 60 84 74 Z" fill="#334155"/>
-      <ellipse cx="60" cy="60" rx="16" ry="20" fill="#1e293b"/>
-      <path d="M50 42 L46 30 L56 40 M70 42 L74 30 L64 40" fill="#1e293b"/>
-      <circle cx="54" cy="54" r="2.5" fill="#38bdf8"/><circle cx="66" cy="54" r="2.5" fill="#38bdf8"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <path d="M46 56 Q16 20 6 58 Q26 62 36 80 Z M74 56 Q104 20 114 58 Q94 62 84 80 Z" fill="url(#ferroEscuro)" stroke="#0b0908" stroke-width="2"/>
+      <ellipse cx="60" cy="60" rx="16" ry="21" fill="#1e293b" stroke="#0b0908" stroke-width="2"/>
+      <path d="M49 42 L44 26 L56 38 M71 42 L76 26 L64 38" fill="#1e293b" stroke="#0b0908" stroke-width="1.8"/>
+      <circle cx="54" cy="54" r="2.8" fill="#38bdf8"/><circle cx="66" cy="54" r="2.8" fill="#38bdf8"/>
     </svg>`;
   }
   if (nome.includes("Esqueleto")) {
-    return `<svg viewBox="0 0 120 120">
-      <circle cx="60" cy="34" r="14" fill="#e2e8f0"/>
-      <circle cx="54" cy="33" r="3" fill="#0f172a"/><circle cx="66" cy="33" r="3" fill="#0f172a"/>
-      <line x1="60" y1="48" x2="60" y2="88" stroke="#cbd5e1" stroke-width="5"/>
-      <path d="M46 56 H74 M48 66 H72 M50 76 H70" stroke="#cbd5e1" stroke-width="3.5"/>
-      <line x1="46" y1="56" x2="26" y2="70" stroke="#cbd5e1" stroke-width="4"/><path d="M26 70 L16 36" stroke="#94a3b8" stroke-width="4"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <circle cx="60" cy="34" r="14" fill="url(#osso)" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="54" cy="33" r="3.2" fill="#0b0908"/><circle cx="66" cy="33" r="3.2" fill="#0b0908"/>
+      <line x1="60" y1="48" x2="60" y2="92" stroke="url(#osso)" stroke-width="5"/>
+      <path d="M44 56 H76 M46 66 H74 M48 76 H72" stroke="url(#osso)" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="44" y1="56" x2="24" y2="70" stroke="url(#osso)" stroke-width="4"/>
+      <path d="M24 70 L12 32" stroke="url(#ferroEscuro)" stroke-width="4.5" stroke-linecap="round"/>
     </svg>`;
   }
   if (nome.includes("Cavaleiro")) {
-    return `<svg viewBox="0 0 120 120">
-      <rect x="42" y="48" width="36" height="48" rx="6" fill="#334155" stroke="#e11d48" stroke-width="1.5"/>
-      <path d="M46 38 C46 20 74 20 74 38 Z" fill="#1e293b"/>
-      <circle cx="55" cy="34" r="2.5" fill="#e11d48"/><circle cx="65" cy="34" r="2.5" fill="#e11d48"/>
-      <line x1="38" y1="68" x2="18" y2="30" stroke="#cbd5e1" stroke-width="5"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <path d="M36 48 L84 48 L80 102 L40 102 Z" fill="url(#ferroEscuro)" stroke="#e11d48" stroke-width="2"/>
+      <path d="M44 40 C44 18 76 18 76 40 Z" fill="url(#ferroEscuro)" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="54" cy="34" r="2.6" fill="#e11d48"/><circle cx="66" cy="34" r="2.6" fill="#e11d48"/>
+      <line x1="34" y1="70" x2="14" y2="26" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
     </svg>`;
   }
   if (nome.includes("Demônio")) {
-    return `<svg viewBox="0 0 120 120">
-      <path d="M46 28 Q36 12 48 18 M74 28 Q84 12 72 18" stroke="#c084fc" stroke-width="4" fill="none"/>
-      <rect x="44" y="48" width="32" height="46" rx="8" fill="#7f1d1d"/>
-      <circle cx="60" cy="36" r="13" fill="#991b1b"/>
-      <circle cx="55" cy="35" r="2.5" fill="#fde047"/><circle cx="65" cy="35" r="2.5" fill="#fde047"/>
+    return `<svg viewBox="0 0 120 120">${defs}
+      <path d="M44 26 Q32 8 48 16 M76 26 Q88 8 72 16" stroke="#c084fc" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M40 48 L80 48 L76 98 L44 98 Z" fill="url(#fogoDemonio)" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="60" cy="35" r="14" fill="url(#fogoDemonio)" stroke="#0b0908" stroke-width="2"/>
+      <circle cx="54" cy="34" r="2.8" fill="#fde047"/><circle cx="66" cy="34" r="2.8" fill="#fde047"/>
     </svg>`;
   }
-  // Goblin (padrão)
-  return `<svg viewBox="0 0 120 120">
-    <path d="M44 36 L28 28 L44 42 M76 36 L92 28 L76 42" fill="#65a30d"/>
-    <rect x="46" y="50" width="28" height="38" rx="8" fill="#4d7c0f"/>
-    <rect x="48" y="86" width="9" height="18" fill="#365314"/><rect x="63" y="86" width="9" height="18" fill="#365314"/>
-    <circle cx="60" cy="38" r="12" fill="#84cc16"/>
-    <circle cx="55" cy="36" r="2.5" fill="#ef4444"/><circle cx="65" cy="36" r="2.5" fill="#ef4444"/>
-    <path d="M42 66 L22 52" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+  // Goblin (inimigo inicial)
+  return `<svg viewBox="0 0 120 120">${defs}
+    <path d="M42 36 L22 25 L40 44 M78 36 L98 25 L80 44" fill="url(#peleGoblin)" stroke="#0b0908" stroke-width="2"/>
+    <path d="M42 50 L78 50 L74 92 L46 92 Z" fill="#4d7c0f" stroke="#0b0908" stroke-width="2"/>
+    <path d="M46 56 L74 74" stroke="#78350f" stroke-width="4"/>
+    <rect x="48" y="90" width="9" height="18" rx="3" fill="#365314" stroke="#0b0908" stroke-width="1.5"/>
+    <rect x="63" y="90" width="9" height="18" rx="3" fill="#365314" stroke="#0b0908" stroke-width="1.5"/>
+    <circle cx="60" cy="38" r="14" fill="url(#peleGoblin)" stroke="#0b0908" stroke-width="2"/>
+    <circle cx="54" cy="36" r="2.8" fill="#ef4444"/><circle cx="66" cy="36" r="2.8" fill="#ef4444"/>
+    <path d="M53 45 L56 42 L60 45 L64 42 L67 45" stroke="#fff" stroke-width="1.5" fill="none"/>
+    <path d="M40 68 L18 50" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round"/>
   </svg>`;
 }
 
