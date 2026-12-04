@@ -622,6 +622,121 @@ function atualizarArena() {
   elInimigo.innerHTML = avatarInimigoSVG();
 }
 
+// ===== Efeitos Visuais e Animações de Combate (Parte 2) =====
+
+function esperar(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function animarClasse(elemento, classe, duracao = 400) {
+  if (!elemento) return;
+  elemento.classList.remove(classe);
+  void elemento.offsetWidth; // força reinício da animação CSS
+  elemento.classList.add(classe);
+  setTimeout(() => elemento.classList.remove(classe), duracao);
+}
+
+// Exibe número flutuante sincronizado com o impacto ("dano", "critico", "cura", "esquiva", "errou")
+function mostrarNumeroFlutuante(alvo, texto, tipo) {
+  const vfx = document.getElementById("arena-vfx");
+  const el = document.createElement("span");
+  el.className = `numero-flutuante ${tipo}`;
+  el.textContent = texto;
+  if (alvo === "inimigo") {
+    el.style.right = "72px";
+    el.style.bottom = "162px";
+  } else {
+    el.style.left = "82px";
+    el.style.bottom = "122px";
+  }
+  vfx.appendChild(el);
+  setTimeout(() => el.remove(), 820);
+}
+
+// Partículas de impacto ao redor do alvo
+function criarParticulas(alvo, cor = "#fde047") {
+  const vfx = document.getElementById("arena-vfx");
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement("span");
+    p.className = "vfx-particula";
+    p.style.background = cor;
+    p.style.setProperty("--dx", (Math.random() * 64 - 32).toFixed(0) + "px");
+    p.style.setProperty("--dy", (Math.random() * 54 - 32).toFixed(0) + "px");
+    if (alvo === "inimigo") {
+      p.style.right = "96px";
+      p.style.bottom = "142px";
+    } else {
+      p.style.left = "108px";
+      p.style.bottom = "88px";
+    }
+    vfx.appendChild(p);
+    setTimeout(() => p.remove(), 400);
+  }
+}
+
+function criarCorte() {
+  const vfx = document.getElementById("arena-vfx");
+  const corte = document.createElement("div");
+  corte.className = "vfx-corte";
+  corte.style.right = "62px";
+  corte.style.bottom = "140px";
+  vfx.appendChild(corte);
+  setTimeout(() => corte.remove(), 300);
+}
+
+function criarAura(tipo = "vida") {
+  const vfx = document.getElementById("arena-vfx");
+  const aura = document.createElement("div");
+  aura.className = `vfx-aura ${tipo === "mana" ? "mana" : ""}`;
+  vfx.appendChild(aura);
+  setTimeout(() => aura.remove(), 560);
+}
+
+async function dispararProjetil(tipo) {
+  const vfx = document.getElementById("arena-vfx");
+  const proj = document.createElement("div");
+  if (tipo === "Arco") {
+    proj.className = "vfx-projetil flecha";
+  } else {
+    proj.className = "vfx-projetil";
+    proj.textContent = tipo === "fogo" ? "🔥" : tipo === "raio" ? "⚡" : "✨";
+  }
+  vfx.appendChild(proj);
+  await esperar(250);
+  proj.remove();
+}
+
+// Anima o ataque do jogador sincronizado com o impacto e o número flutuante
+async function animarAtaqueJogador(tipoVisual, dano, critico, cura = 0) {
+  const avatarJogador = document.getElementById("avatar-jogador");
+  const avatarInimigo = document.getElementById("avatar-inimigo");
+  const arena = document.getElementById("arena");
+  const ehDistancia = tipoVisual === "Arco" || tipoVisual === "Cajado" || tipoVisual === "fogo" || tipoVisual === "raio";
+
+  if (ehDistancia) {
+    await dispararProjetil(tipoVisual);
+  } else {
+    animarClasse(avatarJogador, "avanco", 340);
+    await esperar(150);
+    if (dano > 0) criarCorte();
+  }
+
+  if (dano === 0) {
+    mostrarNumeroFlutuante("inimigo", "ERROU!", "errou");
+  } else {
+    animarClasse(avatarInimigo, "acerto", 350);
+    criarParticulas("inimigo", critico ? "#fde047" : "#ef4444");
+    mostrarNumeroFlutuante("inimigo", critico ? `💥 -${dano}` : `-${dano}`, critico ? "critico" : "dano");
+    if (critico) animarClasse(arena, "sacudir", 320);
+  }
+
+  if (cura > 0) {
+    criarAura("vida");
+    mostrarNumeroFlutuante("jogador", `+${cura} HP`, "cura");
+  }
+  await esperar(180);
+}
+
 // ===== Combate =====
 
 function fecharMochila() {
@@ -634,6 +749,9 @@ function iniciarCombate() {
   rolandoDado = false;
   jogador.esquivando = false;
   fecharMochila();
+  document.getElementById("avatar-jogador").classList.remove("derrota");
+  document.getElementById("avatar-inimigo").classList.remove("derrota");
+  document.getElementById("arena-vfx").innerHTML = "";
   aplicarVisualDaArea(obterArea(rodada));
   document.getElementById("log").innerHTML = "";
   document.getElementById("card-inimigo").classList.toggle("boss", inimigo.boss);
@@ -722,6 +840,8 @@ async function atacar() {
   const dado = await rolarD20("Você");
   const resultado = aplicarDadoNoDano(danoDoJogador(), dado);
 
+  await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, dado === 20);
+
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — Você errou o ataque!`);
   } else {
@@ -746,12 +866,17 @@ async function usarHabilidade() {
   const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade());
   const resultado = aplicarDadoNoDano(danoBruto, dado);
 
+  let cura = 0;
+  if (resultado.dano > 0) {
+    if (habilidade.curaVida) cura += curarJogador(jogador.hpMaximo * habilidade.curaVida);
+    if (habilidade.rouboVida) cura += curarJogador(resultado.dano * habilidade.rouboVida);
+  }
+
+  await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, dado === 20, cura);
+
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — ${habilidade.nome} falhou!`);
   } else {
-    let cura = 0;
-    if (habilidade.curaVida) cura += curarJogador(jogador.hpMaximo * habilidade.curaVida);
-    if (habilidade.rouboVida) cura += curarJogador(resultado.dano * habilidade.rouboVida);
     const textoCura = cura > 0 ? ` (+${cura} HP)` : "";
     registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ✨ ${habilidade.nome} causa ${resultado.dano} de dano!${textoCura}`);
     if (causarDano(resultado.dano)) return;
@@ -819,16 +944,24 @@ async function usarItem(id) {
 
   if (item.tipo === "curaHp") {
     const cura = curarJogador(jogador.hpMaximo * item.valor);
+    criarAura("vida");
+    mostrarNumeroFlutuante("jogador", `+${cura} HP`, "cura");
     registrar(`${item.icone} Você usou ${item.nome} e recuperou ${cura} HP!`);
     atualizarCombate();
   } else if (item.tipo === "curaMana") {
     const rec = recuperarMana(jogador.manaMaximo * item.valor);
+    criarAura("mana");
+    mostrarNumeroFlutuante("jogador", `+${rec} MP`, "esquiva");
     registrar(`${item.icone} Você usou ${item.nome} e recuperou ${rec} Mana!`);
     atualizarCombate();
   } else if (item.tipo === "dano") {
     const dado = await rolarD20(item.nome);
     const danoBruto = Math.round(danoDoJogador() * item.fator) + rodada * 2;
     const resultado = aplicarDadoNoDano(danoBruto, dado);
+    const tipoProj = item.id === "pergaminhoRaio" ? "raio" : "fogo";
+
+    await animarAtaqueJogador(tipoProj, resultado.dano, dado === 20);
+
     if (resultado.dano === 0) {
       registrar(`🎲 d20: ${dado} — ${item.icone} ${item.nome} falhou!`);
     } else {
@@ -848,28 +981,44 @@ async function turnoDoInimigo() {
   else if (sorteio >= 0.55) acao = "pesado";
 
   const dado = await rolarD20(inimigo.nome);
+  const avatarInimigo = document.getElementById("avatar-inimigo");
+  const avatarJogador = document.getElementById("avatar-jogador");
+  const arena = document.getElementById("arena");
 
   if (acao === "defesa") {
     if (dado === 1) {
       registrar(`🎲 d20: ${dado} — ${inimigo.nome} tentou entrar em Postura Defensiva, mas falhou!`);
     } else {
       inimigo.defendendo = true;
+      mostrarNumeroFlutuante("inimigo", "🛡️ DEFESA", "esquiva");
       registrar(`🎲 d20: ${dado} — 🛡️ ${inimigo.nome} assumiu Postura Defensiva (próximo ataque reduzido pela metade)!`);
     }
-  } else if (jogador.esquivando) {
-    const nomeAcao = acao === "pesado" ? "Golpe Pesado" : "Ataque Normal";
-    registrar(`💨 Você esquivou do ${nomeAcao} de ${inimigo.nome} (d20: ${dado})!`);
   } else {
-    const danoBaseInimigo = acao === "pesado" ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
-    const nomeAcao = acao === "pesado" ? "💥 Golpe Pesado" : "Ataque Normal";
-    const resultado = aplicarDadoNoDano(danoBaseInimigo, dado);
+    animarClasse(avatarInimigo, "avanco", 340);
+    await esperar(150);
 
-    if (resultado.dano === 0) {
-      registrar(`🎲 d20: ${dado} — ${inimigo.nome} usou ${nomeAcao} e errou!`);
+    if (jogador.esquivando) {
+      const nomeAcao = acao === "pesado" ? "Golpe Pesado" : "Ataque Normal";
+      animarClasse(avatarJogador, "esquiva", 420);
+      mostrarNumeroFlutuante("jogador", "ESQUIVOU!", "esquiva");
+      registrar(`💨 Você esquivou do ${nomeAcao} de ${inimigo.nome} (d20: ${dado})!`);
     } else {
-      const danoSofrido = danoRecebido(resultado.dano);
-      jogador.hp = Math.max(0, jogador.hp - danoSofrido);
-      registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.`);
+      const danoBaseInimigo = acao === "pesado" ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
+      const nomeAcao = acao === "pesado" ? "💥 Golpe Pesado" : "Ataque Normal";
+      const resultado = aplicarDadoNoDano(danoBaseInimigo, dado);
+
+      if (resultado.dano === 0) {
+        mostrarNumeroFlutuante("jogador", "ERROU!", "errou");
+        registrar(`🎲 d20: ${dado} — ${inimigo.nome} usou ${nomeAcao} e errou!`);
+      } else {
+        const danoSofrido = danoRecebido(resultado.dano);
+        jogador.hp = Math.max(0, jogador.hp - danoSofrido);
+        animarClasse(avatarJogador, "acerto", 350);
+        criarParticulas("jogador", "#ef4444");
+        mostrarNumeroFlutuante("jogador", `-${danoSofrido}`, dado === 20 ? "critico" : "dano");
+        if (dado === 20 || inimigo.boss) animarClasse(arena, "sacudir", 320);
+        registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.`);
+      }
     }
   }
 
@@ -888,6 +1037,7 @@ async function turnoDoInimigo() {
 function vencer() {
   combateAtivo = false;
   atualizarBotoesDeAcao();
+  document.getElementById("avatar-inimigo").classList.add("derrota");
 
   const cura = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
   const manaRec = recuperarMana(REGEN_MANA_TURNO);
@@ -1112,6 +1262,7 @@ function perder() {
   combateAtivo = false;
   fecharMochila();
   atualizarBotoesDeAcao();
+  document.getElementById("avatar-jogador").classList.add("derrota");
   document.getElementById("texto-derrota").textContent =
     `Você foi derrotado na Rodada ${rodada} (${obterArea(rodada).nome}).`;
   setTimeout(() => mostrarTela("tela-derrota"), 600);

@@ -667,3 +667,167 @@ button:disabled {
     height: 96px;
   }
 }
+
+/* ===== Parte 2: Animações de Combate, VFX e Números Flutuantes ===== */
+.arena-vfx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+/* Avanço (Lunge) */
+.avatar.jogador.avanco { animation: avancoJogador 0.34s ease-out; }
+.avatar.inimigo.avanco { animation: avancoInimigo 0.34s ease-out; }
+
+@keyframes avancoJogador {
+  0%   { transform: translate(0, 0); }
+  45%  { transform: translate(56px, -22px) scale(1.06); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes avancoInimigo {
+  0%   { transform: translate(0, 0); }
+  45%  { transform: translate(-52px, 22px) scale(1.08); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Impacto (Hit Shake + Flash Vermelho) */
+.avatar.acerto { animation: tremorDano 0.35s ease-out; }
+
+@keyframes tremorDano {
+  0%, 100% { transform: translateX(0); filter: none; }
+  20%      { transform: translateX(-8px); filter: brightness(1.7) drop-shadow(0 0 14px #ef4444); }
+  45%      { transform: translateX(8px);  filter: brightness(1.5) drop-shadow(0 0 12px #ef4444); }
+  70%      { transform: translateX(-5px); }
+}
+
+/* Esquiva (Deslize lateral + fade) */
+.avatar.esquiva { animation: esquivaSlide 0.42s ease-out; }
+
+@keyframes esquivaSlide {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  40%      { transform: translateX(-34px) skewX(-6deg); opacity: 0.35; }
+}
+
+/* Derrota (Queda / Dissolução) */
+.avatar.derrota { animation: derrotaQueda 0.6s ease-in forwards; }
+
+@keyframes derrotaQueda {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(26px) rotate(10deg) scale(0.75); opacity: 0; filter: grayscale(1); }
+}
+
+/* Tremer Tela (Screen Shake em Crítico ou Boss) */
+.arena.sacudir { animation: tremerArena 0.32s ease-out; }
+
+@keyframes tremerArena {
+  0%, 100% { transform: translate(0, 0); }
+  20%      { transform: translate(-6px, 4px); }
+  40%      { transform: translate(6px, -4px); }
+  60%      { transform: translate(-4px, -3px); }
+  80%      { transform: translate(4px, 3px); }
+}
+
+/* Cortes de lâmina */
+.vfx-corte {
+  position: absolute;
+  width: 76px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent 0%, #fff 45%, #fde047 100%);
+  box-shadow: 0 0 12px #fde047;
+  animation: cortar 0.28s ease-out forwards;
+}
+
+@keyframes cortar {
+  0%   { transform: rotate(-35deg) scaleX(0.2); opacity: 1; }
+  60%  { transform: rotate(-35deg) scaleX(1.15); opacity: 1; }
+  100% { transform: rotate(-35deg) scaleX(1.3); opacity: 0; }
+}
+
+/* Projéteis (flecha, magia, fogo, raio) */
+.vfx-projetil {
+  position: absolute;
+  left: 110px;
+  bottom: 92px;
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 8px #38bdf8);
+  animation: voarParaInimigo 0.26s linear forwards;
+}
+
+.vfx-projetil.flecha {
+  width: 34px;
+  height: 4px;
+  background: linear-gradient(90deg, #d4af37, #f8fafc);
+  border-radius: 2px;
+  font-size: 0;
+  transform: rotate(-20deg);
+}
+
+@keyframes voarParaInimigo {
+  0%   { left: 108px; bottom: 88px; opacity: 1; transform: scale(0.9) rotate(-18deg); }
+  100% { left: calc(100% - 110px); bottom: 145px; opacity: 1; transform: scale(1.15) rotate(-18deg); }
+}
+
+/* Aura de cura / buff */
+.vfx-aura {
+  position: absolute;
+  left: 56px;
+  bottom: 30px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 3px solid #4ade80;
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.7);
+  animation: pulsarAura 0.55s ease-out forwards;
+}
+
+.vfx-aura.mana {
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.7);
+}
+
+@keyframes pulsarAura {
+  0%   { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+/* Partículas de impacto */
+.vfx-particula {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 6px #ef4444;
+  animation: explodirParticula 0.38s ease-out forwards;
+}
+
+@keyframes explodirParticula {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+/* Números flutuantes de dano, cura e esquiva */
+.numero-flutuante {
+  position: absolute;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-shadow: 0 2px 6px #000;
+  animation: subirNumero 0.8s ease-out forwards;
+}
+
+.numero-flutuante.dano    { color: #f87171; }
+.numero-flutuante.critico { color: #fde047; font-size: 1.55rem; }
+.numero-flutuante.cura    { color: #4ade80; }
+.numero-flutuante.esquiva { color: #7dd3fc; font-size: 1rem; }
+.numero-flutuante.errou   { color: #94a3b8; font-size: 1rem; }
+
+@keyframes subirNumero {
+  0%   { transform: translateY(0) scale(0.85); opacity: 1; }
+  30%  { transform: translateY(-14px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-42px) scale(0.95); opacity: 0; }
+}
