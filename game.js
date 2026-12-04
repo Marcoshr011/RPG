@@ -339,6 +339,206 @@ function textoEquipamento(item) {
   return `${item.icone} ${item.nome} <span class="bonus">(${partes.join(", ")})</span>`;
 }
 
+// ===== Arena Visual (Cenários e Avatares SVG) =====
+
+function indiceAreaAtual(numeroRodada) {
+  return Math.floor((numeroRodada - 1) / RODADAS_POR_AREA) % AREAS.length;
+}
+
+// Cenário SVG de fundo que muda conforme a área (Floresta, Cavernas, Ruínas, Castelo, Abismo)
+function cenarioSVG(indice) {
+  const fundos = [
+    // 0: Floresta Sombria
+    `<svg viewBox="0 0 600 180" preserveAspectRatio="none">
+      <circle cx="480" cy="42" r="24" fill="#d9f99d" opacity="0.2"/>
+      <path d="M0 150 Q150 95 300 135 T600 130 L600 180 L0 180 Z" fill="#132a1a"/>
+      <path d="M35 155 L55 85 L75 155 Z M85 160 L110 70 L135 160 Z M470 155 L495 75 L520 155 Z M525 160 L548 92 L570 160 Z" fill="#0b1a10"/>
+      <rect x="0" y="152" width="600" height="28" fill="#09120b"/>
+    </svg>`,
+    // 1: Cavernas Profundas
+    `<svg viewBox="0 0 600 180" preserveAspectRatio="none">
+      <path d="M0 0 L600 0 L600 40 L540 18 L480 62 L410 22 L330 58 L250 15 L170 65 L90 25 L35 55 L0 25 Z" fill="#060c14"/>
+      <polygon points="110,155 124,115 138,155" fill="#38bdf8" opacity="0.45"/>
+      <polygon points="465,155 480,105 495,155" fill="#38bdf8" opacity="0.5"/>
+      <polygon points="488,155 500,125 512,155" fill="#7dd3fc" opacity="0.35"/>
+      <rect x="0" y="152" width="600" height="28" fill="#050910"/>
+    </svg>`,
+    // 2: Ruínas Esquecidas
+    `<svg viewBox="0 0 600 180" preserveAspectRatio="none">
+      <circle cx="300" cy="70" r="55" fill="#f59e0b" opacity="0.1"/>
+      <rect x="70" y="65" width="24" height="90" fill="#1f170d"/>
+      <rect x="120" y="95" width="22" height="60" fill="#1f170d"/>
+      <path d="M440 155 L440 70 L530 70 L530 155 L508 155 L508 92 L462 92 L462 155 Z" fill="#1c140b"/>
+      <rect x="0" y="152" width="600" height="28" fill="#120d07"/>
+    </svg>`,
+    // 3: Castelo Amaldiçoado
+    `<svg viewBox="0 0 600 180" preserveAspectRatio="none">
+      <circle cx="300" cy="48" r="28" fill="#e11d48" opacity="0.3"/>
+      <path d="M40 155 L40 80 L60 80 L60 65 L80 65 L80 80 L100 80 L100 155 Z M470 155 L470 55 L495 30 L520 55 L520 155 Z M230 155 L230 100 L370 100 L370 155 Z" fill="#17080f"/>
+      <rect x="0" y="152" width="600" height="28" fill="#10050a"/>
+    </svg>`,
+    // 4: Abismo
+    `<svg viewBox="0 0 600 180" preserveAspectRatio="none">
+      <ellipse cx="300" cy="140" rx="180" ry="28" fill="#9333ea" opacity="0.22"/>
+      <path d="M40 155 L75 45 L105 155 Z M140 155 L165 80 L190 155 Z M420 155 L445 75 L470 155 Z M495 155 L530 40 L560 155 Z" fill="#12071c"/>
+      <rect x="0" y="152" width="600" height="28" fill="#0a0410"/>
+    </svg>`,
+  ];
+  return fundos[indice % fundos.length];
+}
+
+// Avatar SVG de cada uma das 6 classes com a arma equipada na mão
+function avatarJogadorSVG() {
+  const classe = jogador.classe.nome;
+  const corArmadura = jogador.armadura ? "#94a3b8" : "#5c4938";
+  const corManto = {
+    "Guerreiro": "#991b1b",
+    "Elfo":      "#166534",
+    "Anão":      "#92400e",
+    "Mago":      "#1e40af",
+    "Druida":    "#14532d",
+    "Paladino":  "#b45309",
+  }[classe] || "#5c4938";
+
+  const armas = {
+    "Espada":        `<path d="M84 72 L108 32" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/><path d="M80 65 L92 73" stroke="#d4af37" stroke-width="4"/>`,
+    "Arco":          `<path d="M88 30 Q108 58 88 86" fill="none" stroke="#d4af37" stroke-width="4"/><line x1="88" y1="30" x2="88" y2="86" stroke="#cbd5e1" stroke-width="1.5"/>`,
+    "Machado":       `<line x1="82" y1="78" x2="102" y2="34" stroke="#92400e" stroke-width="4"/><path d="M96 34 C112 34 114 54 94 52 Z" fill="#cbd5e1"/>`,
+    "Cajado":        `<line x1="92" y1="95" x2="92" y2="28" stroke="#78350f" stroke-width="4"/><circle cx="92" cy="26" r="7" fill="#38bdf8"/>`,
+    "Adagas/Garras": `<path d="M80 66 L106 54 M82 74 L108 66" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>`,
+    "Martelo":       `<line x1="84" y1="80" x2="100" y2="38" stroke="#78350f" stroke-width="4"/><rect x="88" y="28" width="22" height="14" rx="2" fill="#d4af37"/>`,
+  };
+
+  const chapeus = {
+    "Guerreiro": `<path d="M44 36 C44 20 76 20 76 36 Z" fill="#94a3b8"/><rect x="52" y="30" width="16" height="4" fill="#1e293b"/>`,
+    "Elfo":      `<path d="M43 38 L60 16 L77 38 Z" fill="#166534"/>`,
+    "Anão":      `<path d="M44 36 C44 22 76 22 76 36 Z" fill="#94a3b8"/><path d="M44 28 L34 18 M76 28 L86 18" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><path d="M48 42 Q60 62 72 42" fill="#b45309"/>`,
+    "Mago":      `<path d="M40 38 L60 10 L80 38 Z" fill="#1d4ed8"/><ellipse cx="60" cy="38" rx="24" ry="5" fill="#1e3a8a"/>`,
+    "Druida":    `<path d="M46 28 L36 14 M74 28 L84 14" stroke="#854d0e" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="24" r="4" fill="#4ade80"/>`,
+    "Paladino":  `<circle cx="60" cy="33" r="20" fill="none" stroke="#facc15" stroke-width="2" opacity="0.7"/><path d="M45 36 C45 20 75 20 75 36 Z" fill="#d4af37"/>`,
+  };
+
+  return `<svg viewBox="0 0 120 120">
+    <!-- Capa / Manto -->
+    <path d="M42 48 L30 105 L78 105 L74 48 Z" fill="${corManto}"/>
+    <!-- Corpo / Armadura -->
+    <rect x="44" y="48" width="32" height="40" rx="8" fill="${corArmadura}" stroke="#d4af37" stroke-width="1.5"/>
+    <!-- Pernas -->
+    <rect x="47" y="86" width="10" height="22" rx="3" fill="#292524"/>
+    <rect x="63" y="86" width="10" height="22" rx="3" fill="#292524"/>
+    <!-- Cabeça + Elmo/Chapéu -->
+    <circle cx="60" cy="36" r="13" fill="#e7c6a5"/>
+    ${chapeus[classe] || ""}
+    <!-- Braço + Arma equipada -->
+    <line x1="74" y1="56" x2="88" y2="68" stroke="${corArmadura}" stroke-width="7" stroke-linecap="round"/>
+    ${armas[jogador.classe.arma.tipo] || ""}
+  </svg>`;
+}
+
+// Avatar SVG para cada tipo de inimigo comum e Boss (olhando para o jogador)
+function avatarInimigoSVG() {
+  const nome = inimigo.nome;
+
+  if (nome.includes("Rei Goblin")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M42 22 L48 10 L60 20 L72 10 L78 22 Z" fill="#facc15"/>
+      <path d="M36 38 L22 30 L38 46 M84 38 L98 30 L82 46" fill="#4d7c0f"/>
+      <rect x="38" y="46" width="44" height="46" rx="10" fill="#365314" stroke="#facc15" stroke-width="2"/>
+      <circle cx="60" cy="36" r="15" fill="#65a30d"/>
+      <circle cx="53" cy="34" r="3" fill="#ef4444"/><circle cx="67" cy="34" r="3" fill="#ef4444"/>
+      <line x1="34" y1="68" x2="14" y2="34" stroke="#78350f" stroke-width="5"/><circle cx="14" cy="32" r="9" fill="#94a3b8"/>
+    </svg>`;
+  }
+  if (nome.includes("Aranha")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M42 62 L14 42 L8 68 M42 70 L12 66 L10 92 M78 62 L106 42 L112 68 M78 70 L108 66 L110 92" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="68" rx="24" ry="20" fill="#0f172a" stroke="#ef4444" stroke-width="1.5"/>
+      <circle cx="50" cy="64" r="3.5" fill="#ef4444"/><circle cx="60" cy="62" r="4" fill="#ef4444"/><circle cx="70" cy="64" r="3.5" fill="#ef4444"/>
+    </svg>`;
+  }
+  if (nome.includes("Lich")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M36 46 L26 108 L94 108 L84 46 Z" fill="#312e81" stroke="#f59e0b" stroke-width="1.5"/>
+      <circle cx="60" cy="36" r="14" fill="#e2e8f0"/>
+      <path d="M44 26 L38 10 L54 22 L60 8 L66 22 L82 10 L76 26 Z" fill="#f59e0b"/>
+      <circle cx="54" cy="36" r="3" fill="#38bdf8"/><circle cx="66" cy="36" r="3" fill="#38bdf8"/>
+      <line x1="28" y1="98" x2="28" y2="28" stroke="#64748b" stroke-width="4"/><circle cx="28" cy="24" r="8" fill="#a855f7"/>
+    </svg>`;
+  }
+  if (nome.includes("Vampiro")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M30 34 L44 50 L40 108 L80 108 L76 50 L90 34 L76 42 L44 42 Z" fill="#881337"/>
+      <rect x="44" y="48" width="32" height="52" rx="6" fill="#1f1218"/>
+      <circle cx="60" cy="36" r="13" fill="#e2e8f0"/>
+      <circle cx="55" cy="34" r="2.5" fill="#ef4444"/><circle cx="65" cy="34" r="2.5" fill="#ef4444"/>
+      <path d="M55 43 L57 47 L59 43 M61 43 L63 47 L65 43" stroke="#fff" stroke-width="1.5"/>
+    </svg>`;
+  }
+  if (nome.includes("Senhor do Abismo")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M40 52 L10 24 L20 68 Z M80 52 L110 24 L100 68 Z" fill="#581c87"/>
+      <path d="M46 26 Q34 8 48 14 M74 26 Q86 8 72 14" stroke="#f87171" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <rect x="40" y="46" width="40" height="54" rx="8" fill="#7f1d1d" stroke="#c084fc" stroke-width="2"/>
+      <circle cx="60" cy="34" r="14" fill="#991b1b"/>
+      <circle cx="54" cy="32" r="3" fill="#fde047"/><circle cx="66" cy="32" r="3" fill="#fde047"/>
+    </svg>`;
+  }
+  if (nome.includes("Morcego")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M46 58 Q20 26 10 56 Q28 60 36 74 Z M74 58 Q100 26 110 56 Q92 60 84 74 Z" fill="#334155"/>
+      <ellipse cx="60" cy="60" rx="16" ry="20" fill="#1e293b"/>
+      <path d="M50 42 L46 30 L56 40 M70 42 L74 30 L64 40" fill="#1e293b"/>
+      <circle cx="54" cy="54" r="2.5" fill="#38bdf8"/><circle cx="66" cy="54" r="2.5" fill="#38bdf8"/>
+    </svg>`;
+  }
+  if (nome.includes("Esqueleto")) {
+    return `<svg viewBox="0 0 120 120">
+      <circle cx="60" cy="34" r="14" fill="#e2e8f0"/>
+      <circle cx="54" cy="33" r="3" fill="#0f172a"/><circle cx="66" cy="33" r="3" fill="#0f172a"/>
+      <line x1="60" y1="48" x2="60" y2="88" stroke="#cbd5e1" stroke-width="5"/>
+      <path d="M46 56 H74 M48 66 H72 M50 76 H70" stroke="#cbd5e1" stroke-width="3.5"/>
+      <line x1="46" y1="56" x2="26" y2="70" stroke="#cbd5e1" stroke-width="4"/><path d="M26 70 L16 36" stroke="#94a3b8" stroke-width="4"/>
+    </svg>`;
+  }
+  if (nome.includes("Cavaleiro")) {
+    return `<svg viewBox="0 0 120 120">
+      <rect x="42" y="48" width="36" height="48" rx="6" fill="#334155" stroke="#e11d48" stroke-width="1.5"/>
+      <path d="M46 38 C46 20 74 20 74 38 Z" fill="#1e293b"/>
+      <circle cx="55" cy="34" r="2.5" fill="#e11d48"/><circle cx="65" cy="34" r="2.5" fill="#e11d48"/>
+      <line x1="38" y1="68" x2="18" y2="30" stroke="#cbd5e1" stroke-width="5"/>
+    </svg>`;
+  }
+  if (nome.includes("Demônio")) {
+    return `<svg viewBox="0 0 120 120">
+      <path d="M46 28 Q36 12 48 18 M74 28 Q84 12 72 18" stroke="#c084fc" stroke-width="4" fill="none"/>
+      <rect x="44" y="48" width="32" height="46" rx="8" fill="#7f1d1d"/>
+      <circle cx="60" cy="36" r="13" fill="#991b1b"/>
+      <circle cx="55" cy="35" r="2.5" fill="#fde047"/><circle cx="65" cy="35" r="2.5" fill="#fde047"/>
+    </svg>`;
+  }
+  // Goblin (padrão)
+  return `<svg viewBox="0 0 120 120">
+    <path d="M44 36 L28 28 L44 42 M76 36 L92 28 L76 42" fill="#65a30d"/>
+    <rect x="46" y="50" width="28" height="38" rx="8" fill="#4d7c0f"/>
+    <rect x="48" y="86" width="9" height="18" fill="#365314"/><rect x="63" y="86" width="9" height="18" fill="#365314"/>
+    <circle cx="60" cy="38" r="12" fill="#84cc16"/>
+    <circle cx="55" cy="36" r="2.5" fill="#ef4444"/><circle cx="65" cy="36" r="2.5" fill="#ef4444"/>
+    <path d="M42 66 L22 52" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function atualizarArena() {
+  const indice = indiceAreaAtual(rodada);
+  const arena = document.getElementById("arena");
+  arena.className = `arena arena-tema-${indice}`;
+  document.getElementById("arena-cenario").innerHTML = cenarioSVG(indice);
+  document.getElementById("avatar-jogador").innerHTML = avatarJogadorSVG();
+
+  const elInimigo = document.getElementById("avatar-inimigo");
+  elInimigo.classList.toggle("boss", inimigo.boss);
+  elInimigo.innerHTML = avatarInimigoSVG();
+}
+
 // ===== Combate =====
 
 function fecharMochila() {
@@ -392,6 +592,7 @@ function atualizarCombate() {
   document.getElementById("hp-inimigo").textContent = `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;
   document.getElementById("barra-inimigo").style.width = (inimigo.hp / inimigo.hpMaximo) * 100 + "%";
 
+  atualizarArena();
   atualizarBotoesDeAcao();
 }
 

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <main id="game">
@@ -24,6 +24,16 @@
     <section id="tela-combate" class="tela">
       <p id="nome-area" class="area"></p>
       <h2 id="titulo-rodada">Rodada 1</h2>
+
+      <!-- Arena dinâmica com cenário e personagens frente a frente -->
+      <div id="arena" class="arena">
+        <div id="arena-cenario" class="arena-cenario"></div>
+        <div class="arena-personagens">
+          <div id="avatar-jogador" class="avatar jogador"></div>
+          <div class="arena-vs">VS</div>
+          <div id="avatar-inimigo" class="avatar inimigo"></div>
+        </div>
+      </div>
 
       <div class="lutadores">
         <div class="card">
@@ -94,6 +104,6 @@
 
   </main>
 
-  <script src="game.js?v=10"></script>
+  <script src="game.js?v=11"></script>
 </body>
 </html>
