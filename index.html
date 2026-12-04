@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roguelike RPG</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game">
+
+    <!-- Tela 1: escolha da arma -->
+    <section id="tela-inicial" class="tela ativa">
+      <h1>Roguelike RPG</h1>
+      <p>Escolha sua arma inicial:</p>
+      <div id="lista-armas" class="armas"></div>
+    </section>
+
+    <!-- Tela 2: combate -->
+    <section id="tela-combate" class="tela">
+      <h2 id="titulo-rodada">Rodada 1</h2>
+
+      <div class="lutadores">
+        <div class="card">
+          <h3>Você</h3>
+          <p id="arma-jogador"></p>
+          <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
+          <p id="hp-jogador"></p>
+        </div>
+
+        <div class="card">
+          <h3 id="nome-inimigo">Inimigo</h3>
+          <p id="dano-inimigo"></p>
+          <div class="barra"><div id="barra-inimigo" class="vida inimigo"></div></div>
+          <p id="hp-inimigo"></p>
+        </div>
+      </div>
+
+      <button id="btn-atacar">Atacar</button>
+      <div id="log" class="log"></div>
+    </section>
+
+    <!-- Tela 3: vitória -->
+    <section id="tela-vitoria" class="tela">
+      <h2>Vitória!</h2>
+      <p id="texto-vitoria"></p>
+      <button id="btn-proxima">Próxima Rodada</button>
+    </section>
+
+    <!-- Tela 4: derrota -->
+    <section id="tela-derrota" class="tela">
+      <h2>Derrota...</h2>
+      <p id="texto-derrota"></p>
+      <button id="btn-reiniciar">Jogar Novamente</button>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

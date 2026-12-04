@@ -1,0 +1,138 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #121212;
+  color: #e0e0e0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#game {
+  width: 100%;
+  max-width: 700px;
+  padding: 20px;
+  text-align: center;
+}
+
+h1, h2 {
+  color: #bb86fc;
+  margin-bottom: 16px;
+}
+
+p {
+  margin-bottom: 12px;
+}
+
+/* Só a tela com a classe "ativa" aparece */
+.tela {
+  display: none;
+}
+
+.tela.ativa {
+  display: block;
+}
+
+/* Botões */
+button {
+  background: #bb86fc;
+  color: #121212;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 16px;
+}
+
+button:hover {
+  background: #d0a8ff;
+}
+
+button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
+
+/* Cards (armas e lutadores) */
+.armas,
+.lutadores {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 16px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.card h3 {
+  margin-bottom: 8px;
+}
+
+.arma {
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.arma:hover {
+  border-color: #bb86fc;
+  transform: translateY(-3px);
+}
+
+.arma .icone {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+/* Barras de vida */
+.barra {
+  background: #333;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.vida {
+  height: 100%;
+  transition: width 0.3s;
+}
+
+.vida.jogador {
+  background: #4caf50;
+}
+
+.vida.inimigo {
+  background: #cf6679;
+}
+
+/* Registro de combate */
+.log {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  height: 140px;
+  overflow-y: auto;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.log p {
+  margin-bottom: 4px;
+}
