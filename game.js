@@ -159,8 +159,8 @@ function sortear(lista, quantidade) {
   return copia.slice(0, quantidade);
 }
 
-// Simula a rolagem visual de um dado d20 e retorna o valor (1 a 20)
-function rolarD20(rotulo) {
+// Simula a rolagem visual de um dado d20 (com Vantagem = 2d20, pega o maior) e retorna o valor
+function rolarD20(rotulo, vantagem = false) {
   rolandoDado = true;
   atualizarBotoesDeAcao();
 
@@ -168,7 +168,7 @@ function rolarD20(rotulo) {
   const textoEl = document.getElementById("dado-texto");
   dadoEl.classList.remove("critico", "falha");
   dadoEl.classList.add("rolando");
-  textoEl.textContent = `${rotulo} rolando d20...`;
+  textoEl.textContent = vantagem ? `${rotulo} rolando 2d20 (Vantagem)...` : `${rotulo} rolando d20...`;
 
   return new Promise(resolve => {
     const intervalo = setInterval(() => {
@@ -177,20 +177,24 @@ function rolarD20(rotulo) {
 
     setTimeout(() => {
       clearInterval(intervalo);
-      const valor = Math.floor(Math.random() * 20) + 1;
+      const d1 = Math.floor(Math.random() * 20) + 1;
+      const d2 = vantagem ? Math.floor(Math.random() * 20) + 1 : d1;
+      const valor = Math.max(d1, d2);
+      const detalhe = vantagem ? ` (${d1} e ${d2})` : "";
+
       dadoEl.classList.remove("rolando");
       dadoEl.textContent = valor;
 
       if (valor === 20) {
         dadoEl.classList.add("critico");
-        textoEl.textContent = `${rotulo} tirou 20! CRÍTICO!`;
+        textoEl.textContent = `${rotulo} tirou 20${detalhe}! CRÍTICO!`;
       } else if (valor >= 16) {
-        textoEl.textContent = `${rotulo} tirou ${valor}! Dano bônus!`;
+        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe}! Dano bônus!`;
       } else if (valor === 1) {
         dadoEl.classList.add("falha");
-        textoEl.textContent = `${rotulo} tirou 1! Falha crítica!`;
+        textoEl.textContent = `${rotulo} tirou 1${detalhe}! Falha crítica!`;
       } else {
-        textoEl.textContent = `${rotulo} tirou ${valor} no d20`;
+        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe} no d20`;
       }
 
       rolandoDado = false;
@@ -273,6 +277,10 @@ function escolherClasse(classe) {
     danoBase: classe.danoBase,
     defesa: classe.defesa,
     esquivando: false,
+    postura: "padrao",
+    vulneravel: false, // true quando usou Imprudente (inimigo ganha Vantagem)
+    focoAtivo: false,  // true quando usou Foco Defensivo (+4 Defesa/Esquiva no turno)
+    maldicao: 0,       // turnos restantes de debuff (-2 Dano e -2 Defesa)
   };
   rodada = 1;
   iniciarCombate();
@@ -304,13 +312,16 @@ function textoAddons() {
 
 function danoDoJogador() {
   const bonusAcessorio = jogador.acessorio && jogador.acessorio.dano ? jogador.acessorio.dano : 0;
-  return jogador.danoBase + jogador.arma.bonus + bonusAcessorio;
+  const penalidade = jogador.maldicao > 0 ? 2 : 0;
+  return Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio - penalidade);
 }
 
 function defesaTotal() {
   const defArmadura = jogador.armadura ? jogador.armadura.defesa : 0;
   const defAcessorio = jogador.acessorio && jogador.acessorio.defesa ? jogador.acessorio.defesa : 0;
-  return jogador.defesa + defArmadura + defAcessorio;
+  const bonusFoco = jogador.focoAtivo ? 4 : 0;
+  const penalidade = jogador.maldicao > 0 ? 2 : 0;
+  return Math.max(0, jogador.defesa + defArmadura + defAcessorio + bonusFoco - penalidade);
 }
 
 function esquivaBonus() {
@@ -319,9 +330,10 @@ function esquivaBonus() {
   return esqArmadura + esqAcessorio;
 }
 
-// Cada +5% de esquiva reduz em 1 o valor necessário no d20 (mínimo 2)
+// Cada +5% de esquiva reduz em 1 o valor necessário no d20; Foco Defensivo dá +4 (alvo -4)
 function dificuldadeEsquiva() {
-  return Math.max(2, DIFICULDADE_ESQUIVA - Math.round(esquivaBonus() / 5));
+  const bonusFoco = (jogador.postura === "foco" || jogador.focoAtivo) ? 4 : 0;
+  return Math.max(2, DIFICULDADE_ESQUIVA - Math.round(esquivaBonus() / 5) - bonusFoco);
 }
 
 function danoRecebido(danoInimigo) {
@@ -792,11 +804,71 @@ function fecharMochila() {
   document.getElementById("painel-mochila").classList.add("oculto");
 }
 
+// Sorteia e anuncia a próxima ação do inimigo no início de cada turno do jogador
+function sortearIntencao() {
+  const sorteio = Math.random();
+  if (sorteio < 0.45) inimigo.intencao = "normal";
+  else if (sorteio < 0.70) inimigo.intencao = "pesado";
+  else if (sorteio < 0.85) inimigo.intencao = "defesa";
+  else inimigo.intencao = "maldicao";
+}
+
+function atualizarIntencaoInimigo() {
+  const el = document.getElementById("intencao-inimigo");
+  const textos = {
+    normal:   `⚔️ Vai atacar (~${inimigo.dano} dano)`,
+    pesado:   `💥 Carregando Golpe Pesado (~${Math.round(inimigo.dano * 1.5)} dano)`,
+    defesa:   `🛡️ Vai assumir Postura Defensiva`,
+    maldicao: `☠️ Vai lançar Maldição (Debuff)`,
+  };
+  el.className = `intencao ${inimigo.intencao}`;
+  el.textContent = textos[inimigo.intencao];
+}
+
+function selecionarPostura(novaPostura) {
+  if (!combateAtivo || rolandoDado) return;
+  jogador.postura = novaPostura;
+  document.querySelectorAll(".btn-postura").forEach(btn => {
+    btn.classList.toggle("ativa", btn.dataset.postura === novaPostura);
+  });
+  const descricoes = {
+    padrao:     "1d20 normal",
+    imprudente: "Vantagem (2d20, maior) e +35% dano • Inimigo ganha Vantagem",
+    foco:       "-25% dano • +4 na Esquiva/Defesa e +10% Mana",
+  };
+  document.getElementById("postura-info").textContent = descricoes[novaPostura];
+}
+
+// Prepara os efeitos da postura escolhida para o turno atual do jogador
+function prepararPosturaDoTurno() {
+  const postura = jogador.postura;
+  jogador.vulneravel = postura === "imprudente";
+  jogador.focoAtivo = postura === "foco";
+
+  if (postura === "foco") {
+    const rec = recuperarMana(Math.max(1, Math.round(jogador.manaMaximo * 0.10)));
+    if (rec > 0) {
+      criarAura("mana");
+      mostrarNumeroFlutuante("jogador", `+${rec} MP`, "esquiva");
+    }
+  }
+
+  return {
+    vantagem: postura === "imprudente",
+    fatorDano: postura === "imprudente" ? 1.35 : postura === "foco" ? 0.75 : 1,
+  };
+}
+
 function iniciarCombate() {
   inimigo = criarInimigo(rodada);
   combateAtivo = true;
   rolandoDado = false;
   jogador.esquivando = false;
+  jogador.vulneravel = false;
+  jogador.focoAtivo = false;
+  jogador.maldicao = 0;
+  sortearIntencao();
+  selecionarPostura("padrao");
   fecharMochila();
   document.getElementById("avatar-jogador").classList.remove("derrota");
   document.getElementById("avatar-inimigo").classList.remove("derrota");
@@ -821,9 +893,10 @@ function atualizarCombate() {
   const classe = jogador.classe;
   const arma = jogador.arma;
   const extraEsq = esquivaBonus() > 0 ? ` | 💨 +${esquivaBonus()}% Esq` : "";
+  const textoMaldicao = jogador.maldicao > 0 ? ` | ☠️ Amaldiçoado (${jogador.maldicao})` : "";
   document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
   document.getElementById("status-jogador").textContent =
-    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}`;
+    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}`;
   document.getElementById("hp-jogador").textContent = `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
   document.getElementById("barra-jogador").style.width = (jogador.hp / jogador.hpMaximo) * 100 + "%";
   document.getElementById("mp-jogador").textContent = `Mana: ${jogador.mana} / ${jogador.manaMaximo}`;
@@ -835,12 +908,13 @@ function atualizarCombate() {
   document.getElementById("acessorio-jogador").innerHTML = textoEquipamento(jogador.acessorio);
   document.getElementById("addons-jogador").innerHTML = textoAddons();
 
-  // Inimigo
+  // Inimigo + intenção anunciada
   document.getElementById("icone-inimigo").innerHTML = svgIcone(inimigo.boss ? "boss" : "monstro");
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
   document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano}`;
   document.getElementById("hp-inimigo").textContent = `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;
   document.getElementById("barra-inimigo").style.width = (inimigo.hp / inimigo.hpMaximo) * 100 + "%";
+  atualizarIntencaoInimigo();
 
   atualizarArena();
   atualizarBotoesDeAcao();
@@ -862,6 +936,7 @@ function atualizarBotoesDeAcao() {
   document.getElementById("btn-esquivar").disabled = bloqueado;
   btnHabilidade.disabled = bloqueado || jogador.mana < custo;
   btnMochila.disabled = bloqueado || qtdMochila <= 0;
+  document.querySelectorAll(".btn-postura").forEach(b => { b.disabled = bloqueado; });
 }
 
 function causarDano(dano) {
@@ -881,13 +956,15 @@ function causarDano(dano) {
   return false;
 }
 
-// Ação 1: ataque físico normal com d20
+// Ação 1: ataque físico normal com d20 e postura tática
 async function atacar() {
   if (!combateAtivo || rolandoDado) return;
   fecharMochila();
 
-  const dado = await rolarD20("Você");
-  const resultado = aplicarDadoNoDano(danoDoJogador(), dado);
+  const mod = prepararPosturaDoTurno();
+  const dado = await rolarD20("Você", mod.vantagem);
+  const danoBase = Math.max(1, Math.round(danoDoJogador() * mod.fatorDano));
+  const resultado = aplicarDadoNoDano(danoBase, dado);
 
   await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, dado === 20);
 
@@ -901,18 +978,19 @@ async function atacar() {
   await turnoDoInimigo();
 }
 
-// Ação 2: habilidade especial da classe (gasta Mana + rola d20, com bônus dos Addons)
+// Ação 2: habilidade especial da classe (gasta Mana + rola d20, com Addons e postura tática)
 async function usarHabilidade() {
   const habilidade = jogador.classe.habilidade;
   const custo = custoHabilidade();
   if (!combateAtivo || rolandoDado || jogador.mana < custo) return;
   fecharMochila();
 
+  const mod = prepararPosturaDoTurno();
   jogador.mana -= custo;
   atualizarCombate();
 
-  const dado = await rolarD20(habilidade.nome);
-  const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade());
+  const dado = await rolarD20(habilidade.nome, mod.vantagem);
+  const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade() * mod.fatorDano);
   const resultado = aplicarDadoNoDano(danoBruto, dado);
 
   let cura = 0;
@@ -943,13 +1021,14 @@ async function usarHabilidade() {
   await turnoDoInimigo();
 }
 
-// Ação 3: tentar esquivar do próximo ataque do inimigo (bônus de equipamento reduz a dificuldade)
+// Ação 3: tentar esquivar do próximo ataque do inimigo (postura e equipamentos influenciam)
 async function esquivar() {
   if (!combateAtivo || rolandoDado) return;
   fecharMochila();
 
+  const mod = prepararPosturaDoTurno();
   const alvo = dificuldadeEsquiva();
-  const dado = await rolarD20("Esquiva");
+  const dado = await rolarD20("Esquiva", mod.vantagem);
   if (dado >= alvo) {
     jogador.esquivando = true;
     registrar(`🎲 d20: ${dado} (precisava ${alvo}+) — 💨 Você se prepara para esquivar!`);
@@ -1013,8 +1092,9 @@ async function usarItem(id) {
     registrar(`${item.icone} Você usou ${item.nome} e recuperou ${rec} Mana!`);
     atualizarCombate();
   } else if (item.tipo === "dano") {
-    const dado = await rolarD20(item.nome);
-    const danoBruto = Math.round(danoDoJogador() * item.fator) + rodada * 2;
+    const mod = prepararPosturaDoTurno();
+    const dado = await rolarD20(item.nome, mod.vantagem);
+    const danoBruto = Math.round((Math.round(danoDoJogador() * item.fator) + rodada * 2) * mod.fatorDano);
     const resultado = aplicarDadoNoDano(danoBruto, dado);
     const tipoProj = item.id === "pergaminhoRaio" ? "raio" : item.id === "pergaminhoGelo" ? "gelo" : "fogo";
 
@@ -1031,14 +1111,10 @@ async function usarItem(id) {
   await turnoDoInimigo();
 }
 
-// Turno do inimigo: escolhe entre 3 ações (Ataque Normal, Golpe Pesado, Postura Defensiva), rola d20 e regenera pouca mana
+// Turno do inimigo: executa exatamente a intenção anunciada e sorteia a próxima
 async function turnoDoInimigo() {
-  const sorteio = Math.random();
-  let acao = "normal";
-  if (sorteio >= 0.80) acao = "defesa";
-  else if (sorteio >= 0.55) acao = "pesado";
-
-  const dado = await rolarD20(inimigo.nome);
+  const acao = inimigo.intencao;
+  const dado = await rolarD20(inimigo.nome, jogador.vulneravel);
   const avatarInimigo = document.getElementById("avatar-inimigo");
   const avatarJogador = document.getElementById("avatar-jogador");
   const arena = document.getElementById("arena");
@@ -1050,6 +1126,21 @@ async function turnoDoInimigo() {
       inimigo.defendendo = true;
       mostrarNumeroFlutuante("inimigo", "🛡️ DEFESA", "esquiva");
       registrar(`🎲 d20: ${dado} — 🛡️ ${inimigo.nome} assumiu Postura Defensiva (próximo ataque reduzido pela metade)!`);
+    }
+  } else if (acao === "maldicao") {
+    if (jogador.esquivando) {
+      animarClasse(avatarJogador, "esquiva", 420);
+      mostrarNumeroFlutuante("jogador", "ESQUIVOU!", "esquiva");
+      registrar(`💨 Você esquivou da Maldição de ${inimigo.nome} (d20: ${dado})!`);
+    } else if (dado === 1) {
+      mostrarNumeroFlutuante("jogador", "RESISTIU!", "esquiva");
+      registrar(`🎲 d20: ${dado} — ${inimigo.nome} tentou lançar Maldição, mas falhou!`);
+    } else {
+      jogador.maldicao = 2;
+      animarClasse(avatarJogador, "acerto", 350);
+      criarParticulas("jogador", "#a855f7");
+      mostrarNumeroFlutuante("jogador", "☠️ MALDIÇÃO!", "critico");
+      registrar(`🎲 d20: ${dado} — ☠️ ${inimigo.nome} lançou Maldição (-2 Dano e Defesa por 2 turnos)!`);
     }
   } else {
     const ehPesado = acao === "pesado";
@@ -1082,9 +1173,13 @@ async function turnoDoInimigo() {
     }
   }
 
-  // Fim do turno: limpa esquiva e regenera pouca mana
+  // Fim do turno: limpa flags temporárias, reduz maldição, regenera pouca mana e sorteia próxima intenção
   jogador.esquivando = false;
+  jogador.vulneravel = false;
+  jogador.focoAtivo = false;
+  if (jogador.maldicao > 0) jogador.maldicao--;
   recuperarMana(REGEN_MANA_TURNO);
+  sortearIntencao();
   atualizarCombate();
 
   if (jogador.hp <= 0) {
@@ -1343,6 +1438,9 @@ function reiniciar() {
 
 // ===== Eventos =====
 
+document.querySelectorAll(".btn-postura").forEach(btn => {
+  btn.addEventListener("click", () => selecionarPostura(btn.dataset.postura));
+});
 document.getElementById("btn-atacar").addEventListener("click", atacar);
 document.getElementById("btn-habilidade").addEventListener("click", usarHabilidade);
 document.getElementById("btn-esquivar").addEventListener("click", esquivar);

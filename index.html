@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
   <main id="game">
@@ -55,6 +55,7 @@
         </div>
 
         <div id="card-inimigo" class="card">
+          <div id="intencao-inimigo" class="intencao"></div>
           <div id="icone-inimigo" class="icone-monstro"></div>
           <h3 id="nome-inimigo">Inimigo</h3>
           <p id="dano-inimigo"></p>
@@ -68,6 +69,14 @@
         <div id="dado-d20" class="dado-d20">20</div>
         <span id="dado-texto">Escolha uma ação para rolar o d20</span>
       </div>
+
+      <!-- Posturas táticas antes de agir -->
+      <div class="posturas" role="group" aria-label="Postura Tática">
+        <button type="button" class="btn-postura ativa" data-postura="padrao">⚖️ Padrão</button>
+        <button type="button" class="btn-postura" data-postura="imprudente">🔥 Imprudente</button>
+        <button type="button" class="btn-postura" data-postura="foco">🛡️ Foco Defensivo</button>
+      </div>
+      <p id="postura-info" class="postura-info">1d20 normal</p>
 
       <!-- 4 ações do jogador -->
       <div class="acoes">
@@ -105,6 +114,6 @@
 
   </main>
 
-  <script src="game.js?v=14"></script>
+  <script src="game.js?v=15"></script>
 </body>
 </html>

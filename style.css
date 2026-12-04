@@ -947,3 +947,65 @@ button:disabled {
   25%      { transform: translateX(-7px); filter: brightness(1.6) drop-shadow(0 0 14px #38bdf8); }
   55%      { transform: translateX(7px);  filter: brightness(1.4) drop-shadow(0 0 12px #7dd3fc); }
 }
+
+/* ===== Intenção do Inimigo (Telegraphing) ===== */
+.intencao {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid var(--ouro-suave);
+  background: rgba(15, 12, 10, 0.9);
+  color: var(--pergaminho);
+}
+
+.intencao.pesado   { border-color: #f59e0b; color: #fcd34d; background: rgba(120, 53, 15, 0.35); }
+.intencao.defesa   { border-color: #38bdf8; color: #7dd3fc; background: rgba(14, 116, 144, 0.3); }
+.intencao.maldicao { border-color: #c084fc; color: #e9d5ff; background: rgba(88, 28, 135, 0.35); }
+
+/* ===== Posturas Táticas no d20 ===== */
+.posturas {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.btn-postura {
+  margin-top: 0;
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  background: #1c1612;
+  color: var(--texto-suave);
+  border: 1px solid #4a3b24;
+  box-shadow: none;
+}
+
+.btn-postura.ativa {
+  background: linear-gradient(180deg, #d4af37 0%, #8f6722 100%);
+  color: #140f0a;
+  border-color: #f0d078;
+}
+
+.postura-info {
+  margin-top: 6px;
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  color: var(--ouro);
+}
+
+@media (max-width: 600px) {
+  .posturas {
+    gap: 6px;
+  }
+
+  .btn-postura {
+    width: auto;
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+}
