@@ -55,6 +55,7 @@ button {
   font-weight: bold;
   cursor: pointer;
   margin-top: 16px;
+  touch-action: manipulation; /* evita zoom ao tocar duas vezes rápido no celular */
 }
 
 button:hover {

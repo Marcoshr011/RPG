@@ -46,12 +46,26 @@ function ehRodadaDeBoss(numeroRodada) {
   return numeroRodada % RODADAS_POR_AREA === 0;
 }
 
+// Converte um número para algarismos romanos (ex: 4 -> "IV")
+function paraRomano(numero) {
+  const tabela = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+                  [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let resultado = "";
+  for (const [valor, simbolo] of tabela) {
+    while (numero >= valor) {
+      resultado += simbolo;
+      numero -= valor;
+    }
+  }
+  return resultado;
+}
+
 // Retorna a área da rodada. Depois da última área, ela se repete com nível maior (ex: "Abismo II")
 function obterArea(numeroRodada) {
   const indice = Math.floor((numeroRodada - 1) / RODADAS_POR_AREA);
   const area = AREAS[indice % AREAS.length];
   const ciclo = Math.floor(indice / AREAS.length);
-  const sufixo = ciclo > 0 ? " " + "I".repeat(ciclo + 1) : "";
+  const sufixo = ciclo > 0 ? " " + paraRomano(ciclo + 1) : "";
   return { ...area, nome: area.nome + sufixo };
 }
 
@@ -140,6 +154,9 @@ function atualizarCombate() {
 }
 
 function atacar() {
+  // Segurança: não ataca se o combate já acabou
+  if (inimigo.hp <= 0 || jogador.hp <= 0) return;
+
   // Turno do jogador
   inimigo.hp = Math.max(0, inimigo.hp - jogador.dano);
   registrar(`Você ataca com ${jogador.classe.arma} e causa ${jogador.dano} de dano.`);
@@ -165,11 +182,13 @@ function atacar() {
 function vencer() {
   document.getElementById("btn-atacar").disabled = true;
 
-  // Pequena cura após cada vitória
-  const cura = Math.round(jogador.hpMaximo * CURA_POR_VITORIA);
-  jogador.hp = Math.min(jogador.hpMaximo, jogador.hp + cura);
+  // Pequena cura após cada vitória (sem passar da vida máxima)
+  const hpAntes = jogador.hp;
+  jogador.hp = Math.min(jogador.hpMaximo, jogador.hp + Math.round(jogador.hpMaximo * CURA_POR_VITORIA));
+  const cura = jogador.hp - hpAntes;
 
-  let texto = `Você derrotou o ${inimigo.nome} na Rodada ${rodada}! (+${cura} HP)`;
+  let texto = `Você derrotou o ${inimigo.nome} na Rodada ${rodada}! ` +
+    `(+${cura} HP, agora ${jogador.hp}/${jogador.hpMaximo})`;
   if (inimigo.boss) {
     texto += ` Uma nova área foi liberada: ${obterArea(rodada + 1).nome}!`;
   }
