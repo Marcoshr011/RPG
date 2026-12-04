@@ -63,6 +63,7 @@ const CONSUMIVEIS = {
   pocaoVida:      { id: "pocaoVida",      nome: "Poção de Vida",      icone: "🧪", tipo: "curaHp",   valor: 0.45, descricao: "Restaura 45% da vida" },
   pocaoMana:      { id: "pocaoMana",      nome: "Poção de Mana",      icone: "💧", tipo: "curaMana", valor: 0.50, descricao: "Restaura 50% da mana" },
   pergaminhoFogo: { id: "pergaminhoFogo", nome: "Pergaminho de Fogo", icone: "📜", tipo: "dano",     fator: 2.2,  descricao: "Dano alto de fogo sem gastar mana" },
+  pergaminhoGelo: { id: "pergaminhoGelo", nome: "Pergaminho de Gelo", icone: "❄️", tipo: "dano",     fator: 2.3,  descricao: "Dano alto de gelo sem gastar mana" },
   pergaminhoRaio: { id: "pergaminhoRaio", nome: "Pergaminho de Raio", icone: "⚡", tipo: "dano",     fator: 2.4,  descricao: "Dano alto de raio sem gastar mana" },
 };
 
@@ -674,14 +675,37 @@ function criarParticulas(alvo, cor = "#fde047") {
   }
 }
 
-function criarCorte() {
+function criarCorte(estilo = "") {
   const vfx = document.getElementById("arena-vfx");
   const corte = document.createElement("div");
-  corte.className = "vfx-corte";
-  corte.style.right = "62px";
+  corte.className = `vfx-corte ${estilo}`.trim();
+  corte.style.right = "56px";
   corte.style.bottom = "140px";
   vfx.appendChild(corte);
-  setTimeout(() => corte.remove(), 300);
+  setTimeout(() => corte.remove(), 320);
+}
+
+function criarOnda(alvo = "inimigo") {
+  const vfx = document.getElementById("arena-vfx");
+  const onda = document.createElement("div");
+  onda.className = `vfx-onda ${alvo === "jogador" ? "inimigo" : ""}`.trim();
+  if (alvo === "jogador") {
+    onda.style.left = "74px";
+    onda.style.bottom = "56px";
+  } else {
+    onda.style.right = "68px";
+    onda.style.bottom = "110px";
+  }
+  vfx.appendChild(onda);
+  setTimeout(() => onda.remove(), 380);
+}
+
+function criarLuzSagrada() {
+  const vfx = document.getElementById("arena-vfx");
+  const luz = document.createElement("div");
+  luz.className = "vfx-luz";
+  vfx.appendChild(luz);
+  setTimeout(() => luz.remove(), 400);
 }
 
 function criarAura(tipo = "vida") {
@@ -695,39 +719,64 @@ function criarAura(tipo = "vida") {
 async function dispararProjetil(tipo) {
   const vfx = document.getElementById("arena-vfx");
   const proj = document.createElement("div");
-  if (tipo === "Arco") {
-    proj.className = "vfx-projetil flecha";
+  if (tipo === "Arco" || tipo === "certeira") {
+    proj.className = `vfx-projetil flecha ${tipo === "certeira" ? "certeira" : ""}`.trim();
+  } else if (tipo === "fogo") {
+    proj.className = "vfx-projetil fogo";
+    proj.textContent = "🔥";
+  } else if (tipo === "gelo") {
+    proj.className = "vfx-projetil gelo";
+    proj.textContent = "❄️";
+  } else if (tipo === "raio") {
+    proj.className = "vfx-projetil raio";
+    proj.textContent = "⚡";
   } else {
     proj.className = "vfx-projetil";
-    proj.textContent = tipo === "fogo" ? "🔥" : tipo === "raio" ? "⚡" : "✨";
+    proj.textContent = "✨";
   }
   vfx.appendChild(proj);
   await esperar(250);
   proj.remove();
 }
 
-// Anima o ataque do jogador sincronizado com o impacto e o número flutuante
+// Anima o ataque do jogador conforme o tipo (comum, pesado, fogo, gelo, raio, certeira, selvagem, luz)
 async function animarAtaqueJogador(tipoVisual, dano, critico, cura = 0) {
   const avatarJogador = document.getElementById("avatar-jogador");
   const avatarInimigo = document.getElementById("avatar-inimigo");
   const arena = document.getElementById("arena");
-  const ehDistancia = tipoVisual === "Arco" || tipoVisual === "Cajado" || tipoVisual === "fogo" || tipoVisual === "raio";
+  const ehDistancia = ["Arco", "Cajado", "certeira", "fogo", "gelo", "raio"].includes(tipoVisual);
+  const ehPesado = ["pesado", "fogo", "raio", "luz"].includes(tipoVisual);
 
   if (ehDistancia) {
     await dispararProjetil(tipoVisual);
   } else {
-    animarClasse(avatarJogador, "avanco", 340);
-    await esperar(150);
-    if (dano > 0) criarCorte();
+    animarClasse(avatarJogador, tipoVisual === "pesado" ? "avanco-pesado" : "avanco", 420);
+    await esperar(tipoVisual === "pesado" ? 210 : 150);
+    if (dano > 0) {
+      if (tipoVisual === "pesado") {
+        criarCorte("pesado");
+        criarCorte("pesado cruzado");
+        criarOnda("inimigo");
+      } else if (tipoVisual === "selvagem") {
+        criarCorte("selvagem");
+        criarCorte("selvagem cruzado");
+      } else if (tipoVisual === "luz") {
+        criarLuzSagrada();
+      } else {
+        criarCorte();
+      }
+    }
   }
 
   if (dano === 0) {
     mostrarNumeroFlutuante("inimigo", "ERROU!", "errou");
   } else {
-    animarClasse(avatarInimigo, "acerto", 350);
-    criarParticulas("inimigo", critico ? "#fde047" : "#ef4444");
+    const cores = { fogo: "#f97316", gelo: "#38bdf8", raio: "#fde047", luz: "#fef08a", selvagem: "#4ade80" };
+    const corParticula = critico ? "#fde047" : (cores[tipoVisual] || "#ef4444");
+    animarClasse(avatarInimigo, tipoVisual === "gelo" ? "acerto-gelo" : "acerto", 380);
+    criarParticulas("inimigo", corParticula);
     mostrarNumeroFlutuante("inimigo", critico ? `💥 -${dano}` : `-${dano}`, critico ? "critico" : "dano");
-    if (critico) animarClasse(arena, "sacudir", 320);
+    if (critico || ehPesado) animarClasse(arena, "sacudir", 320);
   }
 
   if (cura > 0) {
@@ -872,7 +921,16 @@ async function usarHabilidade() {
     if (habilidade.rouboVida) cura += curarJogador(resultado.dano * habilidade.rouboVida);
   }
 
-  await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, dado === 20, cura);
+  const visualHabilidade = {
+    "Golpe Poderoso":   "pesado",
+    "Fúria Anã":        "pesado",
+    "Tiro Certeiro":    "certeira",
+    "Bola de Fogo":     "fogo",
+    "Mordida Selvagem": "selvagem",
+    "Luz Sagrada":      "luz",
+  }[habilidade.nome] || jogador.classe.arma.tipo;
+
+  await animarAtaqueJogador(visualHabilidade, resultado.dano, dado === 20, cura);
 
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — ${habilidade.nome} falhou!`);
@@ -958,7 +1016,7 @@ async function usarItem(id) {
     const dado = await rolarD20(item.nome);
     const danoBruto = Math.round(danoDoJogador() * item.fator) + rodada * 2;
     const resultado = aplicarDadoNoDano(danoBruto, dado);
-    const tipoProj = item.id === "pergaminhoRaio" ? "raio" : "fogo";
+    const tipoProj = item.id === "pergaminhoRaio" ? "raio" : item.id === "pergaminhoGelo" ? "gelo" : "fogo";
 
     await animarAtaqueJogador(tipoProj, resultado.dano, dado === 20);
 
@@ -994,17 +1052,18 @@ async function turnoDoInimigo() {
       registrar(`🎲 d20: ${dado} — 🛡️ ${inimigo.nome} assumiu Postura Defensiva (próximo ataque reduzido pela metade)!`);
     }
   } else {
-    animarClasse(avatarInimigo, "avanco", 340);
-    await esperar(150);
+    const ehPesado = acao === "pesado";
+    animarClasse(avatarInimigo, ehPesado ? "avanco-pesado" : "avanco", 420);
+    await esperar(ehPesado ? 210 : 150);
 
     if (jogador.esquivando) {
-      const nomeAcao = acao === "pesado" ? "Golpe Pesado" : "Ataque Normal";
+      const nomeAcao = ehPesado ? "Golpe Pesado" : "Ataque Normal";
       animarClasse(avatarJogador, "esquiva", 420);
       mostrarNumeroFlutuante("jogador", "ESQUIVOU!", "esquiva");
       registrar(`💨 Você esquivou do ${nomeAcao} de ${inimigo.nome} (d20: ${dado})!`);
     } else {
-      const danoBaseInimigo = acao === "pesado" ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
-      const nomeAcao = acao === "pesado" ? "💥 Golpe Pesado" : "Ataque Normal";
+      const danoBaseInimigo = ehPesado ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
+      const nomeAcao = ehPesado ? "💥 Golpe Pesado" : "Ataque Normal";
       const resultado = aplicarDadoNoDano(danoBaseInimigo, dado);
 
       if (resultado.dano === 0) {
@@ -1014,9 +1073,10 @@ async function turnoDoInimigo() {
         const danoSofrido = danoRecebido(resultado.dano);
         jogador.hp = Math.max(0, jogador.hp - danoSofrido);
         animarClasse(avatarJogador, "acerto", 350);
-        criarParticulas("jogador", "#ef4444");
+        criarParticulas("jogador", ehPesado ? "#f59e0b" : "#ef4444");
+        if (ehPesado) criarOnda("jogador");
         mostrarNumeroFlutuante("jogador", `-${danoSofrido}`, dado === 20 ? "critico" : "dano");
-        if (dado === 20 || inimigo.boss) animarClasse(arena, "sacudir", 320);
+        if (dado === 20 || inimigo.boss || ehPesado) animarClasse(arena, "sacudir", 320);
         registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.`);
       }
     }

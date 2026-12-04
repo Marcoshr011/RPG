@@ -831,3 +831,119 @@ button:disabled {
   30%  { transform: translateY(-14px) scale(1.1); opacity: 1; }
   100% { transform: translateY(-42px) scale(0.95); opacity: 0; }
 }
+
+/* ===== Animações Específicas por Tipo de Ataque ===== */
+
+/* Avanço pesado (Golpe Poderoso, Fúria Anã, Golpe Pesado do inimigo) */
+.avatar.jogador.avanco-pesado { animation: avancoPesadoJogador 0.42s ease-out; }
+.avatar.inimigo.avanco-pesado { animation: avancoPesadoInimigo 0.42s ease-out; }
+
+@keyframes avancoPesadoJogador {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(-12px, 6px) scale(0.95); }
+  55%  { transform: translate(68px, -26px) scale(1.14); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes avancoPesadoInimigo {
+  0%   { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(10px, -4px) scale(0.95); }
+  55%  { transform: translate(-64px, 26px) scale(1.16); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Cortes variados: pesado (cruzado), selvagem (duplo verde/vermelho) */
+.vfx-corte.pesado {
+  width: 96px;
+  height: 14px;
+  background: linear-gradient(90deg, transparent 0%, #fbbf24 40%, #ef4444 100%);
+  box-shadow: 0 0 18px #f59e0b;
+}
+
+.vfx-corte.cruzado {
+  animation: cortarCruzado 0.3s ease-out forwards;
+}
+
+@keyframes cortarCruzado {
+  0%   { transform: rotate(35deg) scaleX(0.2); opacity: 1; }
+  60%  { transform: rotate(35deg) scaleX(1.2); opacity: 1; }
+  100% { transform: rotate(35deg) scaleX(1.35); opacity: 0; }
+}
+
+.vfx-corte.selvagem {
+  width: 84px;
+  height: 11px;
+  background: linear-gradient(90deg, transparent 0%, #4ade80 45%, #ef4444 100%);
+  box-shadow: 0 0 14px #4ade80;
+}
+
+/* Onda de choque no impacto pesado */
+.vfx-onda {
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  border: 3px solid #f59e0b;
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.8);
+  animation: expandirOnda 0.36s ease-out forwards;
+}
+
+.vfx-onda.inimigo {
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.8);
+}
+
+@keyframes expandirOnda {
+  0%   { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+/* Raio de Luz Sagrada (Paladino) */
+.vfx-luz {
+  position: absolute;
+  right: 76px;
+  bottom: 92px;
+  width: 56px;
+  height: 150px;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0) 0%, rgba(253, 224, 71, 0.85) 55%, rgba(255, 255, 255, 0.95) 100%);
+  filter: blur(1px);
+  animation: descerLuz 0.38s ease-out forwards;
+}
+
+@keyframes descerLuz {
+  0%   { transform: scaleX(0.3) translateY(-30px); opacity: 0; }
+  45%  { transform: scaleX(1.1) translateY(0); opacity: 1; }
+  100% { transform: scaleX(0.6) translateY(0); opacity: 0; }
+}
+
+/* Projéteis específicos: Bola de Fogo, Gelo, Raio, Flecha Certeira */
+.vfx-projetil.fogo {
+  font-size: 2rem;
+  filter: drop-shadow(0 0 14px #f97316);
+}
+
+.vfx-projetil.gelo {
+  font-size: 1.8rem;
+  filter: drop-shadow(0 0 14px #38bdf8);
+}
+
+.vfx-projetil.raio {
+  font-size: 1.9rem;
+  filter: drop-shadow(0 0 14px #fde047);
+}
+
+.vfx-projetil.flecha.certeira {
+  width: 44px;
+  height: 5px;
+  background: linear-gradient(90deg, #38bdf8, #fef08a, #fff);
+  box-shadow: 0 0 12px #38bdf8;
+}
+
+/* Flash elemental no alvo (gelo azulado) */
+.avatar.acerto-gelo { animation: tremorGelo 0.38s ease-out; }
+
+@keyframes tremorGelo {
+  0%, 100% { transform: translateX(0); filter: none; }
+  25%      { transform: translateX(-7px); filter: brightness(1.6) drop-shadow(0 0 14px #38bdf8); }
+  55%      { transform: translateX(7px);  filter: brightness(1.4) drop-shadow(0 0 12px #7dd3fc); }
+}
