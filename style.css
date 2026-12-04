@@ -4,6 +4,11 @@
   padding: 0;
 }
 
+/* Cor da área atual (alterada pelo JavaScript ao trocar de área) */
+:root {
+  --cor-area: #4caf50;
+}
+
 body {
   background: #121212;
   color: #e0e0e0;
@@ -135,4 +140,60 @@ button:disabled {
 
 .log p {
   margin-bottom: 4px;
+}
+
+/* Nome da área atual */
+.area {
+  display: inline-block;
+  color: var(--cor-area);
+  border: 1px solid var(--cor-area);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-weight: bold;
+}
+
+/* O visual da área colore a borda dos cards no combate */
+#tela-combate .card {
+  border-color: var(--cor-area);
+}
+
+/* Destaque para o Boss */
+#tela-combate .card.boss {
+  border: 2px solid #ff5252;
+  box-shadow: 0 0 14px rgba(255, 82, 82, 0.5);
+}
+
+.card.boss h3 {
+  color: #ff5252;
+}
+
+/* ===== Celular ===== */
+@media (max-width: 600px) {
+  #game {
+    padding: 12px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .armas,
+  .lutadores {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  button {
+    width: 100%;
+    padding: 14px;
+  }
+
+  .log {
+    height: 110px;
+  }
 }

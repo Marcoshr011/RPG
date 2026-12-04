@@ -9,26 +9,27 @@
 <body>
   <main id="game">
 
-    <!-- Tela 1: escolha da arma -->
+    <!-- Tela 1: escolha da classe -->
     <section id="tela-inicial" class="tela ativa">
       <h1>Roguelike RPG</h1>
-      <p>Escolha sua arma inicial:</p>
-      <div id="lista-armas" class="armas"></div>
+      <p>Escolha sua classe:</p>
+      <div id="lista-classes" class="armas"></div>
     </section>
 
     <!-- Tela 2: combate -->
     <section id="tela-combate" class="tela">
+      <p id="nome-area" class="area"></p>
       <h2 id="titulo-rodada">Rodada 1</h2>
 
       <div class="lutadores">
         <div class="card">
-          <h3>Você</h3>
+          <h3 id="classe-jogador">Você</h3>
           <p id="arma-jogador"></p>
           <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
           <p id="hp-jogador"></p>
         </div>
 
-        <div class="card">
+        <div id="card-inimigo" class="card">
           <h3 id="nome-inimigo">Inimigo</h3>
           <p id="dano-inimigo"></p>
           <div class="barra"><div id="barra-inimigo" class="vida inimigo"></div></div>
