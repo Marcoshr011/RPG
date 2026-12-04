@@ -59,6 +59,13 @@ const ACESSORIOS_MODELOS = [
   { nome: "Amuleto de Jade", icone: "🧿", tipo: "defesa", fator: 1  },
 ];
 
+const CONSUMIVEIS = {
+  pocaoVida:      { id: "pocaoVida",      nome: "Poção de Vida",      icone: "🧪", tipo: "curaHp",   valor: 0.45, descricao: "Restaura 45% da vida" },
+  pocaoMana:      { id: "pocaoMana",      nome: "Poção de Mana",      icone: "💧", tipo: "curaMana", valor: 0.50, descricao: "Restaura 50% da mana" },
+  pergaminhoFogo: { id: "pergaminhoFogo", nome: "Pergaminho de Fogo", icone: "📜", tipo: "dano",     fator: 2.2,  descricao: "Dano alto de fogo sem gastar mana" },
+  pergaminhoRaio: { id: "pergaminhoRaio", nome: "Pergaminho de Raio", icone: "⚡", tipo: "dano",     fator: 2.4,  descricao: "Dano alto de raio sem gastar mana" },
+};
+
 const RODADAS_POR_AREA = 10;    // Boss a cada 10 rodadas
 const CURA_POR_VITORIA = 0.05;  // Recupera só 5% da vida máxima após cada vitória
 const REGEN_MANA_TURNO = 3;     // Pouca mana recuperada no fim de cada turno
@@ -241,6 +248,8 @@ function escolherClasse(classe) {
     arma: { ...classe.arma },
     armadura: null,
     acessorio: null,
+    mochila: { pocaoVida: 1 }, // começa com 1 Poção de Vida na mochila
+    addons: { bonusMultiplicador: 0, reducaoCusto: 0 },
     hp: classe.hp,
     hpMaximo: classe.hp,
     mana: classe.mana,
@@ -251,6 +260,30 @@ function escolherClasse(classe) {
   };
   rodada = 1;
   iniciarCombate();
+}
+
+function custoHabilidade() {
+  return Math.max(5, jogador.classe.habilidade.custo - jogador.addons.reducaoCusto);
+}
+
+function multiplicadorHabilidade() {
+  return jogador.classe.habilidade.multiplicador + jogador.addons.bonusMultiplicador;
+}
+
+function totalItensMochila() {
+  return Object.values(jogador.mochila).reduce((soma, qtd) => soma + qtd, 0);
+}
+
+function textoAddons() {
+  const partes = [];
+  if (jogador.addons.bonusMultiplicador > 0) {
+    partes.push(`+${Math.round(jogador.addons.bonusMultiplicador * 100)}% dano`);
+  }
+  if (jogador.addons.reducaoCusto > 0) {
+    partes.push(`-${jogador.addons.reducaoCusto} MP custo`);
+  }
+  if (partes.length === 0) return `<span class="vazio">Nenhum</span>`;
+  return `🔮 <span class="bonus">${jogador.classe.habilidade.nome} (${partes.join(", ")})</span>`;
 }
 
 function danoDoJogador() {
@@ -293,11 +326,16 @@ function textoEquipamento(item) {
 
 // ===== Combate =====
 
+function fecharMochila() {
+  document.getElementById("painel-mochila").classList.add("oculto");
+}
+
 function iniciarCombate() {
   inimigo = criarInimigo(rodada);
   combateAtivo = true;
   rolandoDado = false;
   jogador.esquivando = false;
+  fecharMochila();
   aplicarVisualDaArea(obterArea(rodada));
   document.getElementById("log").innerHTML = "";
   document.getElementById("card-inimigo").classList.toggle("boss", inimigo.boss);
@@ -314,7 +352,7 @@ function atualizarCombate() {
   document.getElementById("titulo-rodada").textContent =
     ehRodadaDeBoss(rodada) ? `Rodada ${rodada} - BOSS` : `Rodada ${rodada}`;
 
-  // Jogador: classe, status, HP, Mana e 3 slots de equipamento
+  // Jogador: classe, status, HP, Mana, 3 slots de equipamento e addons
   const classe = jogador.classe;
   const arma = jogador.arma;
   const extraEsq = esquivaBonus() > 0 ? ` | 💨 +${esquivaBonus()}% Esq` : "";
@@ -330,6 +368,7 @@ function atualizarCombate() {
     `${arma.icone} ${arma.nome} <span class="bonus">(+${arma.bonus} Dano)</span>`;
   document.getElementById("armadura-jogador").innerHTML = textoEquipamento(jogador.armadura);
   document.getElementById("acessorio-jogador").innerHTML = textoEquipamento(jogador.acessorio);
+  document.getElementById("addons-jogador").innerHTML = textoAddons();
 
   // Inimigo
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
@@ -342,15 +381,20 @@ function atualizarCombate() {
 
 function atualizarBotoesDeAcao() {
   const habilidade = jogador.classe.habilidade;
+  const custo = custoHabilidade();
+  const qtdMochila = totalItensMochila();
   const btnHabilidade = document.getElementById("btn-habilidade");
+  const btnMochila = document.getElementById("btn-mochila");
   const bloqueado = !combateAtivo || rolandoDado;
 
-  btnHabilidade.textContent = `✨ ${habilidade.nome} (${habilidade.custo} MP)`;
+  btnHabilidade.textContent = `✨ ${habilidade.nome} (${custo} MP)`;
   btnHabilidade.title = habilidade.descricao;
+  btnMochila.textContent = `🎒 Mochila (${qtdMochila})`;
 
   document.getElementById("btn-atacar").disabled = bloqueado;
   document.getElementById("btn-esquivar").disabled = bloqueado;
-  btnHabilidade.disabled = bloqueado || jogador.mana < habilidade.custo;
+  btnHabilidade.disabled = bloqueado || jogador.mana < custo;
+  btnMochila.disabled = bloqueado || qtdMochila <= 0;
 }
 
 function causarDano(dano) {
@@ -373,6 +417,7 @@ function causarDano(dano) {
 // Ação 1: ataque físico normal com d20
 async function atacar() {
   if (!combateAtivo || rolandoDado) return;
+  fecharMochila();
 
   const dado = await rolarD20("Você");
   const resultado = aplicarDadoNoDano(danoDoJogador(), dado);
@@ -387,16 +432,18 @@ async function atacar() {
   await turnoDoInimigo();
 }
 
-// Ação 2: habilidade especial da classe (gasta Mana + rola d20)
+// Ação 2: habilidade especial da classe (gasta Mana + rola d20, com bônus dos Addons)
 async function usarHabilidade() {
   const habilidade = jogador.classe.habilidade;
-  if (!combateAtivo || rolandoDado || jogador.mana < habilidade.custo) return;
+  const custo = custoHabilidade();
+  if (!combateAtivo || rolandoDado || jogador.mana < custo) return;
+  fecharMochila();
 
-  jogador.mana -= habilidade.custo;
+  jogador.mana -= custo;
   atualizarCombate();
 
   const dado = await rolarD20(habilidade.nome);
-  const danoBruto = Math.round(danoDoJogador() * habilidade.multiplicador);
+  const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade());
   const resultado = aplicarDadoNoDano(danoBruto, dado);
 
   if (resultado.dano === 0) {
@@ -416,6 +463,7 @@ async function usarHabilidade() {
 // Ação 3: tentar esquivar do próximo ataque do inimigo (bônus de equipamento reduz a dificuldade)
 async function esquivar() {
   if (!combateAtivo || rolandoDado) return;
+  fecharMochila();
 
   const alvo = dificuldadeEsquiva();
   const dado = await rolarD20("Esquiva");
@@ -425,6 +473,68 @@ async function esquivar() {
   } else {
     jogador.esquivando = false;
     registrar(`🎲 d20: ${dado} (precisava ${alvo}+) — Você tropeçou e não conseguiu esquivar!`);
+  }
+
+  await turnoDoInimigo();
+}
+
+// Ação 4: abre ou fecha o painel da mochila com os itens disponíveis
+function toggleMochila() {
+  if (!combateAtivo || rolandoDado || totalItensMochila() <= 0) return;
+
+  const painel = document.getElementById("painel-mochila");
+  if (!painel.classList.contains("oculto")) {
+    fecharMochila();
+    return;
+  }
+
+  const lista = document.getElementById("lista-itens");
+  lista.innerHTML = "";
+
+  Object.entries(jogador.mochila).forEach(([id, qtd]) => {
+    if (qtd <= 0) return;
+    const item = CONSUMIVEIS[id];
+    const btn = document.createElement("button");
+    btn.textContent = `${item.icone} ${item.nome} (x${qtd})`;
+    btn.title = item.descricao;
+    btn.addEventListener("click", () => usarItem(id));
+    lista.appendChild(btn);
+  });
+
+  const btnFechar = document.createElement("button");
+  btnFechar.textContent = "Fechar";
+  btnFechar.addEventListener("click", fecharMochila);
+  lista.appendChild(btnFechar);
+
+  painel.classList.remove("oculto");
+}
+
+// Usa uma Poção ou Pergaminho da mochila e consome o turno
+async function usarItem(id) {
+  if (!combateAtivo || rolandoDado || !jogador.mochila[id]) return;
+
+  fecharMochila();
+  jogador.mochila[id]--;
+  const item = CONSUMIVEIS[id];
+
+  if (item.tipo === "curaHp") {
+    const cura = curarJogador(jogador.hpMaximo * item.valor);
+    registrar(`${item.icone} Você usou ${item.nome} e recuperou ${cura} HP!`);
+    atualizarCombate();
+  } else if (item.tipo === "curaMana") {
+    const rec = recuperarMana(jogador.manaMaximo * item.valor);
+    registrar(`${item.icone} Você usou ${item.nome} e recuperou ${rec} Mana!`);
+    atualizarCombate();
+  } else if (item.tipo === "dano") {
+    const dado = await rolarD20(item.nome);
+    const danoBruto = Math.round(danoDoJogador() * item.fator) + rodada * 2;
+    const resultado = aplicarDadoNoDano(danoBruto, dado);
+    if (resultado.dano === 0) {
+      registrar(`🎲 d20: ${dado} — ${item.icone} ${item.nome} falhou!`);
+    } else {
+      registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${item.icone} ${item.nome} causa ${resultado.dano} de dano elemental!`);
+      if (causarDano(resultado.dano)) return;
+    }
   }
 
   await turnoDoInimigo();
@@ -568,7 +678,47 @@ function textoComparacao(recompensa) {
   return `Substitui: ${atual.nome} (${detalhesAtual.join(", ")})`;
 }
 
-// Sorteia 3 opções variadas (sempre incluindo equipamentos e/ou melhorias)
+// Gera um consumível (Poção ou Pergaminho) para guardar na mochila
+function gerarConsumivel(deBoss) {
+  const lista = Object.values(CONSUMIVEIS);
+  const item = lista[Math.floor(Math.random() * lista.length)];
+  const qtd = deBoss ? 2 : 1;
+  return {
+    categoria: "consumivel",
+    itemId: item.id,
+    quantidade: qtd,
+    icone: item.icone,
+    nome: `${item.nome}${qtd > 1 ? ` (x${qtd})` : ""}`,
+    descricao: `${item.descricao} — vai para a mochila`,
+  };
+}
+
+// Gera um Addon/Runa que melhora permanentemente a Habilidade Especial da classe
+function gerarAddon(deBoss) {
+  const dePoder = Math.random() < 0.55;
+  if (dePoder) {
+    const ganho = deBoss ? 0.5 : 0.3;
+    return {
+      categoria: "addon",
+      tipo: "poder",
+      valor: ganho,
+      icone: "🔮",
+      nome: "Runa de Poder",
+      descricao: `+${Math.round(ganho * 100)}% dano em ${jogador.classe.habilidade.nome}`,
+    };
+  }
+  const reducao = deBoss ? 6 : 4;
+  return {
+    categoria: "addon",
+    tipo: "custo",
+    valor: reducao,
+    icone: "💎",
+    nome: "Runa de Eficiência",
+    descricao: `-${reducao} MP no custo de ${jogador.classe.habilidade.nome}`,
+  };
+}
+
+// Sorteia 3 opções variadas (equipamentos, consumíveis, addons e bônus)
 function montarRecompensas(deBoss) {
   recompensaEscolhida = false;
   document.getElementById("btn-proxima").disabled = true;
@@ -583,7 +733,15 @@ function montarRecompensas(deBoss) {
     return { categoria: "bonus", id: r.id, icone: r.icone, nome: r.nome, valor: valor, descricao: r.texto(valor) };
   });
 
-  const opcoes = sortear([gerarArma(deBoss), gerarArmadura(deBoss), gerarAcessorio(deBoss), ...extras], 3);
+  const pool = [
+    gerarArma(deBoss),
+    gerarArmadura(deBoss),
+    gerarAcessorio(deBoss),
+    gerarConsumivel(deBoss),
+    gerarAddon(deBoss),
+    ...extras,
+  ];
+  const opcoes = sortear(pool, 3);
 
   opcoes.forEach(opcao => {
     const card = document.createElement("div");
@@ -612,7 +770,7 @@ function montarRecompensas(deBoss) {
   });
 }
 
-// Aplica a recompensa escolhida e faz a troca inteligente do slot de equipamento
+// Aplica a recompensa escolhida (equipamento, consumível, addon ou bônus)
 function escolherRecompensa(opcao, card) {
   if (recompensaEscolhida) return;
   recompensaEscolhida = true;
@@ -631,6 +789,11 @@ function escolherRecompensa(opcao, card) {
     jogador.hp = Math.max(1, Math.min(jogador.hp, jogador.hpMaximo));
     jogador.mana = Math.max(0, Math.min(jogador.mana, jogador.manaMaximo));
     jogador[opcao.slot] = novo;
+  } else if (opcao.categoria === "consumivel") {
+    jogador.mochila[opcao.itemId] = (jogador.mochila[opcao.itemId] || 0) + opcao.quantidade;
+  } else if (opcao.categoria === "addon") {
+    if (opcao.tipo === "poder") jogador.addons.bonusMultiplicador += opcao.valor;
+    else jogador.addons.reducaoCusto += opcao.valor;
   } else if (opcao.id === "dano") {
     jogador.danoBase += opcao.valor;
   } else if (opcao.id === "cura") {
@@ -641,12 +804,13 @@ function escolherRecompensa(opcao, card) {
     c.classList.add(c === card ? "escolhida" : "descartada");
   });
   document.getElementById("resumo-jogador").textContent =
-    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ⚔️ ${danoDoJogador()} | 🛡️ ${defesaTotal()}`;
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ⚔️ ${danoDoJogador()} | 🛡️ ${defesaTotal()} | 🎒 ${totalItensMochila()}`;
   document.getElementById("btn-proxima").disabled = false;
 }
 
 function perder() {
   combateAtivo = false;
+  fecharMochila();
   atualizarBotoesDeAcao();
   document.getElementById("texto-derrota").textContent =
     `Você foi derrotado na Rodada ${rodada} (${obterArea(rodada).nome}).`;
@@ -671,6 +835,7 @@ function reiniciar() {
 document.getElementById("btn-atacar").addEventListener("click", atacar);
 document.getElementById("btn-habilidade").addEventListener("click", usarHabilidade);
 document.getElementById("btn-esquivar").addEventListener("click", esquivar);
+document.getElementById("btn-mochila").addEventListener("click", toggleMochila);
 document.getElementById("btn-proxima").addEventListener("click", proximaRodada);
 document.getElementById("btn-reiniciar").addEventListener("click", reiniciar);
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roguelike RPG</title>
   <!-- Ao alterar style.css ou script.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <main id="game">
@@ -36,6 +36,7 @@
             <li><strong>Arma:</strong> <span id="arma-jogador"></span></li>
             <li><strong>Armadura:</strong> <span id="armadura-jogador"></span></li>
             <li><strong>Acessório:</strong> <span id="acessorio-jogador"></span></li>
+            <li><strong>Addons:</strong> <span id="addons-jogador"></span></li>
           </ul>
         </div>
 
@@ -53,12 +54,20 @@
         <span id="dado-texto">Escolha uma ação para rolar o d20</span>
       </div>
 
-      <!-- 3 ações do jogador -->
+      <!-- 4 ações do jogador -->
       <div class="acoes">
         <button id="btn-atacar">⚔️ Atacar</button>
         <button id="btn-habilidade">✨ Habilidade</button>
         <button id="btn-esquivar">💨 Esquivar</button>
+        <button id="btn-mochila">🎒 Mochila (0)</button>
       </div>
+
+      <!-- Painel da mochila (abre ao clicar no botão Mochila) -->
+      <div id="painel-mochila" class="mochila oculto">
+        <p class="mochila-titulo">Escolha um item para usar:</p>
+        <div id="lista-itens" class="mochila-itens"></div>
+      </div>
+
       <div id="log" class="log"></div>
     </section>
 
@@ -81,6 +90,6 @@
 
   </main>
 
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>

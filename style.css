@@ -379,3 +379,35 @@ button:disabled {
   color: #ff5252;
   font-weight: bold;
 }
+
+/* Mochila no combate */
+.oculto {
+  display: none;
+}
+
+.mochila {
+  background: #1e1e1e;
+  border: 1px solid #bb86fc;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.mochila-titulo {
+  font-size: 0.9rem;
+  color: #bb86fc;
+  margin-bottom: 8px;
+}
+
+.mochila-itens {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.mochila-itens button {
+  margin-top: 0;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
