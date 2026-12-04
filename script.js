@@ -43,8 +43,8 @@ const RECOMPENSAS = [
 ];
 
 const RODADAS_POR_AREA = 10;    // Boss a cada 10 rodadas
-const CURA_POR_VITORIA = 0.2;   // Recupera 20% da vida máxima após cada vitória
-const REGEN_MANA_TURNO = 8;     // Mana recuperada no fim de cada turno
+const CURA_POR_VITORIA = 0.05;  // Recupera só 5% da vida máxima após cada vitória
+const REGEN_MANA_TURNO = 3;     // Pouca mana recuperada no fim de cada turno
 const DIFICULDADE_ESQUIVA = 10; // Precisa tirar 10 ou mais no d20 para esquivar
 
 // Estado atual do jogo
@@ -101,16 +101,16 @@ function aplicarVisualDaArea(area) {
 
 function criarInimigo(numeroRodada) {
   const area = obterArea(numeroRodada);
-  let hp = 25 + (numeroRodada - 1) * 5;
-  let dano = 4 + Math.floor((numeroRodada - 1) / 2);
+  let hp = 28 + (numeroRodada - 1) * 6;
+  let dano = 7 + Math.floor((numeroRodada - 1) * 1.4);
 
   if (ehRodadaDeBoss(numeroRodada)) {
     hp = hp * 3;
     dano = Math.floor(dano * 1.5);
-    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, boss: true };
+    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, boss: true, defendendo: false };
   }
 
-  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, boss: false };
+  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, boss: false, defendendo: false };
 }
 
 function curarJogador(quantidade) {
@@ -159,6 +159,8 @@ function rolarD20(rotulo) {
       if (valor === 20) {
         dadoEl.classList.add("critico");
         textoEl.textContent = `${rotulo} tirou 20! CRÍTICO!`;
+      } else if (valor >= 16) {
+        textoEl.textContent = `${rotulo} tirou ${valor}! Dano bônus!`;
       } else if (valor === 1) {
         dadoEl.classList.add("falha");
         textoEl.textContent = `${rotulo} tirou 1! Falha crítica!`;
@@ -172,13 +174,14 @@ function rolarD20(rotulo) {
   });
 }
 
-// Calcula o dano final a partir do d20:
-// 1 = errou (0), 2-5 = raspão (50%), 6-19 = normal (100%), 20 = crítico (200%)
+// Calcula o dano final a partir do d20 (mesma regra para jogador e inimigo):
+// 1 = errou (0), 2-5 = raspão (50%), 6-15 = normal (100%), 16-19 = bônus (150%), 20 = crítico (200%)
 function aplicarDadoNoDano(danoBase, valorDado) {
   if (valorDado === 1) return { dano: 0, tipo: "Errou" };
   if (valorDado <= 5) return { dano: Math.max(1, Math.floor(danoBase * 0.5)), tipo: "Raspão" };
-  if (valorDado === 20) return { dano: Math.round(danoBase * 2), tipo: "CRÍTICO" };
-  return { dano: danoBase, tipo: "Acerto" };
+  if (valorDado <= 15) return { dano: danoBase, tipo: "Acerto" };
+  if (valorDado <= 19) return { dano: Math.round(danoBase * 1.5), tipo: "Dano Bônus" };
+  return { dano: danoBase * 2, tipo: "CRÍTICO" };
 }
 
 // ===== Tela inicial =====
@@ -303,7 +306,14 @@ function atualizarBotoesDeAcao() {
 }
 
 function causarDano(dano) {
-  inimigo.hp = Math.max(0, inimigo.hp - dano);
+  let danoFinal = dano;
+  if (inimigo.defendendo) {
+    danoFinal = Math.max(1, Math.floor(dano * 0.5));
+    inimigo.defendendo = false;
+    registrar(`🛡️ ${inimigo.nome} estava em postura defensiva e reduziu o dano para ${danoFinal}!`);
+  }
+
+  inimigo.hp = Math.max(0, inimigo.hp - danoFinal);
   if (inimigo.hp <= 0) {
     atualizarCombate();
     vencer();
@@ -371,24 +381,40 @@ async function esquivar() {
   await turnoDoInimigo();
 }
 
-// Turno do inimigo: rola d20, ataca (ou é esquivado) e regenera mana do jogador
+// Turno do inimigo: escolhe entre 3 ações (Ataque Normal, Golpe Pesado, Postura Defensiva), rola d20 e regenera pouca mana
 async function turnoDoInimigo() {
+  const sorteio = Math.random();
+  let acao = "normal";
+  if (sorteio >= 0.80) acao = "defesa";
+  else if (sorteio >= 0.55) acao = "pesado";
+
   const dado = await rolarD20(inimigo.nome);
 
-  if (jogador.esquivando) {
-    registrar(`💨 Você esquivou do ataque de ${inimigo.nome} (d20: ${dado})!`);
+  if (acao === "defesa") {
+    if (dado === 1) {
+      registrar(`🎲 d20: ${dado} — ${inimigo.nome} tentou entrar em Postura Defensiva, mas falhou!`);
+    } else {
+      inimigo.defendendo = true;
+      registrar(`🎲 d20: ${dado} — 🛡️ ${inimigo.nome} assumiu Postura Defensiva (próximo ataque reduzido pela metade)!`);
+    }
+  } else if (jogador.esquivando) {
+    const nomeAcao = acao === "pesado" ? "Golpe Pesado" : "Ataque Normal";
+    registrar(`💨 Você esquivou do ${nomeAcao} de ${inimigo.nome} (d20: ${dado})!`);
   } else {
-    const resultado = aplicarDadoNoDano(inimigo.dano, dado);
+    const danoBaseInimigo = acao === "pesado" ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
+    const nomeAcao = acao === "pesado" ? "💥 Golpe Pesado" : "Ataque Normal";
+    const resultado = aplicarDadoNoDano(danoBaseInimigo, dado);
+
     if (resultado.dano === 0) {
-      registrar(`🎲 d20: ${dado} — ${inimigo.nome} errou o ataque!`);
+      registrar(`🎲 d20: ${dado} — ${inimigo.nome} usou ${nomeAcao} e errou!`);
     } else {
       const danoSofrido = danoRecebido(resultado.dano);
       jogador.hp = Math.max(0, jogador.hp - danoSofrido);
-      registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} causa ${danoSofrido} de dano.`);
+      registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.`);
     }
   }
 
-  // Fim do turno: limpa esquiva e regenera um pouco de mana
+  // Fim do turno: limpa esquiva e regenera pouca mana
   jogador.esquivando = false;
   recuperarMana(REGEN_MANA_TURNO);
   atualizarCombate();
@@ -405,7 +431,7 @@ function vencer() {
   atualizarBotoesDeAcao();
 
   const cura = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
-  const manaRec = recuperarMana(REGEN_MANA_TURNO * 2);
+  const manaRec = recuperarMana(REGEN_MANA_TURNO);
 
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
     `(+${cura} HP, +${manaRec} Mana)`;
