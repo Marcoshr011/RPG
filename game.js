@@ -210,6 +210,21 @@ function aplicarDadoNoDano(danoBase, valorDado) {
 
 // ===== Tela inicial =====
 
+// Ícones SVG temáticos usados nos cards (herdam a cor do CSS via currentColor)
+function svgIcone(chave) {
+  const icones = {
+    "Guerreiro": `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>`,
+    "Elfo":      `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20L20 4M14 4h6v6M5 12c2-4 6-7 11-7M12 19c4-2 7-6 7-11"/></svg>`,
+    "Anão":      `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M6 6c2 2 4 2 6 0 2 2 4 2 6 0v5c-2 2-4 2-6 0-2 2-4 2-6 0z"/></svg>`,
+    "Mago":      `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l1.8 4.2L18 8l-4.2 1.8L12 14l-1.8-4.2L6 8l4.2-1.8zM5 21l7-7"/></svg>`,
+    "Druida":    `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a9 9 0 0 0-9 9c0 3 1.5 5.5 4 7 4.5-1.5 7-6 7-11 0-2-.5-3.5-2-5zM8 19l-4 3"/></svg>`,
+    "Paladino":  `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3zM12 8v6M9 11h6"/></svg>`,
+    "monstro":   `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="11" r="7"/><circle cx="9.5" cy="10" r="1.2" fill="currentColor"/><circle cx="14.5" cy="10" r="1.2" fill="currentColor"/><path d="M9 18v3M12 18v3M15 18v3"/></svg>`,
+    "boss":      `<svg class="svg-rpg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18h18l-1.5-9-4.5 3-3-6-3 6-4.5-3zM5 21h14"/></svg>`,
+  };
+  return icones[chave] || "";
+}
+
 function montarTelaInicial() {
   const lista = document.getElementById("lista-classes");
   lista.innerHTML = "";
@@ -219,7 +234,7 @@ function montarTelaInicial() {
     card.className = "card arma";
     card.tabIndex = 0;
     card.innerHTML = `
-      <div class="icone">${classe.icone}</div>
+      <div class="icone">${svgIcone(classe.nome)}</div>
       <h3>${classe.nome}</h3>
       <p class="descricao">${classe.descricao}</p>
       <p class="arma-inicial">${classe.arma.icone} ${classe.arma.nome} <span class="bonus">+${classe.arma.bonus}</span></p>
@@ -371,6 +386,7 @@ function atualizarCombate() {
   document.getElementById("addons-jogador").innerHTML = textoAddons();
 
   // Inimigo
+  document.getElementById("icone-inimigo").innerHTML = svgIcone(inimigo.boss ? "boss" : "monstro");
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
   document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano}`;
   document.getElementById("hp-inimigo").textContent = `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;

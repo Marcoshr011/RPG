@@ -4,8 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roguelike RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <main id="game">
@@ -13,7 +16,7 @@
     <!-- Tela 1: escolha da classe -->
     <section id="tela-inicial" class="tela ativa">
       <h1>Roguelike RPG</h1>
-      <p>Escolha sua classe:</p>
+      <p class="subtitulo">Escolha sua classe para entrar na masmorra:</p>
       <div id="lista-classes" class="armas"></div>
     </section>
 
@@ -41,6 +44,7 @@
         </div>
 
         <div id="card-inimigo" class="card">
+          <div id="icone-inimigo" class="icone-monstro"></div>
           <h3 id="nome-inimigo">Inimigo</h3>
           <p id="dano-inimigo"></p>
           <div class="barra"><div id="barra-inimigo" class="vida inimigo"></div></div>
@@ -90,6 +94,6 @@
 
   </main>
 
-  <script src="game.js?v=9"></script>
+  <script src="game.js?v=10"></script>
 </body>
 </html>
