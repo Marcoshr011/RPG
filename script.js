@@ -1,10 +1,20 @@
 // ===== Dados do jogo =====
 
-// Cada classe começa com sua própria arma, vida e dano
+// Cada classe tem Vida Máxima, Dano Base, Defesa e começa com sua arma inicial.
+// Dano total = Dano Base + bônus da arma. A Defesa reduz o dano recebido.
 const CLASSES = [
-  { nome: "Guerreiro", icone: "🛡️", arma: "Espada",  iconeArma: "🗡️", hp: 120, dano: 10, descricao: "Resistente" },
-  { nome: "Arqueiro",  icone: "🎯", arma: "Arco",    iconeArma: "🏹", hp: 90,  dano: 13, descricao: "Equilibrado" },
-  { nome: "Mago",      icone: "🔮", arma: "Cajado",  iconeArma: "🪄", hp: 70,  dano: 17, descricao: "Frágil, mas forte" },
+  { nome: "Guerreiro", icone: "⚔️", hp: 110, danoBase: 8, defesa: 2, descricao: "Equilibrado e versátil",
+    arma: { nome: "Espada Longa",     tipo: "Espada",  icone: "🗡️", bonus: 4 } },
+  { nome: "Elfo",      icone: "🧝", hp: 85,  danoBase: 9, defesa: 1, descricao: "Ágil e preciso",
+    arma: { nome: "Arco Élfico",      tipo: "Arco",    icone: "🏹", bonus: 6 } },
+  { nome: "Anão",      icone: "🧔", hp: 125, danoBase: 7, defesa: 3, descricao: "Robusto e teimoso",
+    arma: { nome: "Machado de Guerra", tipo: "Machado", icone: "🪓", bonus: 6 } },
+  { nome: "Mago",      icone: "🧙", hp: 70,  danoBase: 9, defesa: 0, descricao: "Frágil, mas devastador",
+    arma: { nome: "Cajado Arcano",    tipo: "Cajado",  icone: "🪄", bonus: 9 } },
+  { nome: "Druida",    icone: "🌿", hp: 90,  danoBase: 8, defesa: 2, descricao: "Selvagem e resiliente",
+    arma: { nome: "Garras Selvagens", tipo: "Adagas/Garras", icone: "🐾", bonus: 6 } },
+  { nome: "Paladino",  icone: "🛡️", hp: 130, danoBase: 6, defesa: 4, descricao: "Defensor sagrado",
+    arma: { nome: "Martelo Sagrado",  tipo: "Martelo", icone: "🔨", bonus: 5 } },
 ];
 
 // Áreas do jogo: mudam a cada Boss derrotado (a cada 10 rodadas)
@@ -98,22 +108,50 @@ function montarTelaInicial() {
   CLASSES.forEach(classe => {
     const card = document.createElement("div");
     card.className = "card arma";
+    card.tabIndex = 0; // permite escolher pelo teclado (Tab + Enter)
     card.innerHTML = `
       <div class="icone">${classe.icone}</div>
       <h3>${classe.nome}</h3>
-      <p>${classe.descricao}</p>
-      <p>${classe.iconeArma} ${classe.arma}</p>
-      <p>Vida: <strong>${classe.hp}</strong> | Dano: <strong>${classe.dano}</strong></p>
+      <p class="descricao">${classe.descricao}</p>
+      <p class="arma-inicial">${classe.arma.icone} ${classe.arma.nome} <span class="bonus">+${classe.arma.bonus}</span></p>
+      <ul class="status">
+        <li>❤️ Vida <strong>${classe.hp}</strong></li>
+        <li>⚔️ Dano <strong>${classe.danoBase}</strong></li>
+        <li>🛡️ Defesa <strong>${classe.defesa}</strong></li>
+      </ul>
     `;
     card.addEventListener("click", () => escolherClasse(classe));
+    card.addEventListener("keydown", evento => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        escolherClasse(classe);
+      }
+    });
     lista.appendChild(card);
   });
 }
 
 function escolherClasse(classe) {
-  jogador = { classe: classe, hp: classe.hp, hpMaximo: classe.hp, dano: classe.dano };
+  jogador = {
+    classe: classe,
+    arma: { ...classe.arma }, // cópia, para futuramente poder trocar de arma
+    hp: classe.hp,
+    hpMaximo: classe.hp,
+    danoBase: classe.danoBase,
+    defesa: classe.defesa,
+  };
   rodada = 1;
   iniciarCombate();
+}
+
+// Dano total do jogador = dano base + bônus da arma
+function danoDoJogador() {
+  return jogador.danoBase + jogador.arma.bonus;
+}
+
+// Dano que o jogador recebe após a defesa (sempre pelo menos 1)
+function danoRecebido(danoInimigo) {
+  return Math.max(1, danoInimigo - jogador.defesa);
 }
 
 // ===== Combate =====
@@ -124,7 +162,7 @@ function iniciarCombate() {
   document.getElementById("log").innerHTML = "";
   document.getElementById("btn-atacar").disabled = false;
   document.getElementById("card-inimigo").classList.toggle("boss", inimigo.boss);
-  registrar(inimigo.boss ? `⚠️ O BOSS ${inimigo.nome} apareceu!` : `Um ${inimigo.nome} aparece!`);
+  registrar(inimigo.boss ? `⚠️ BOSS: ${inimigo.nome} apareceu!` : `${inimigo.nome} aparece!`);
   atualizarCombate();
   mostrarTela("tela-combate");
 }
@@ -134,11 +172,14 @@ function atualizarCombate() {
   document.getElementById("titulo-rodada").textContent =
     ehRodadaDeBoss(rodada) ? `Rodada ${rodada} - BOSS` : `Rodada ${rodada}`;
 
-  // Jogador
+  // Jogador: classe, arma equipada com bônus e status
   const classe = jogador.classe;
+  const arma = jogador.arma;
   document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
-  document.getElementById("arma-jogador").textContent =
-    `${classe.iconeArma} ${classe.arma} (Dano ${jogador.dano})`;
+  document.getElementById("arma-jogador").innerHTML =
+    `${arma.icone} ${arma.nome} <span class="bonus">+${arma.bonus} dano</span>`;
+  document.getElementById("status-jogador").textContent =
+    `⚔️ Dano ${danoDoJogador()} (${jogador.danoBase} + ${arma.bonus}) | 🛡️ Defesa ${jogador.defesa}`;
   document.getElementById("hp-jogador").textContent =
     `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
   document.getElementById("barra-jogador").style.width =
@@ -146,7 +187,7 @@ function atualizarCombate() {
 
   // Inimigo
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
-  document.getElementById("dano-inimigo").textContent = `Dano ${inimigo.dano}`;
+  document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano}`;
   document.getElementById("hp-inimigo").textContent =
     `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;
   document.getElementById("barra-inimigo").style.width =
@@ -158,8 +199,9 @@ function atacar() {
   if (inimigo.hp <= 0 || jogador.hp <= 0) return;
 
   // Turno do jogador
-  inimigo.hp = Math.max(0, inimigo.hp - jogador.dano);
-  registrar(`Você ataca com ${jogador.classe.arma} e causa ${jogador.dano} de dano.`);
+  const dano = danoDoJogador();
+  inimigo.hp = Math.max(0, inimigo.hp - dano);
+  registrar(`Você ataca com ${jogador.arma.nome} e causa ${dano} de dano.`);
 
   if (inimigo.hp <= 0) {
     atualizarCombate();
@@ -167,9 +209,10 @@ function atacar() {
     return;
   }
 
-  // Turno do inimigo
-  jogador.hp = Math.max(0, jogador.hp - inimigo.dano);
-  registrar(`O ${inimigo.nome} ataca e causa ${inimigo.dano} de dano.`);
+  // Turno do inimigo (a defesa reduz o dano)
+  const danoSofrido = danoRecebido(inimigo.dano);
+  jogador.hp = Math.max(0, jogador.hp - danoSofrido);
+  registrar(`${inimigo.nome} ataca e causa ${danoSofrido} de dano (defesa bloqueou ${inimigo.dano - danoSofrido}).`);
   atualizarCombate();
 
   if (jogador.hp <= 0) {
@@ -187,7 +230,7 @@ function vencer() {
   jogador.hp = Math.min(jogador.hpMaximo, jogador.hp + Math.round(jogador.hpMaximo * CURA_POR_VITORIA));
   const cura = jogador.hp - hpAntes;
 
-  let texto = `Você derrotou o ${inimigo.nome} na Rodada ${rodada}! ` +
+  let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
     `(+${cura} HP, agora ${jogador.hp}/${jogador.hpMaximo})`;
   if (inimigo.boss) {
     texto += ` Uma nova área foi liberada: ${obterArea(rodada + 1).nome}!`;
