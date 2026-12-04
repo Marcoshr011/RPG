@@ -343,3 +343,39 @@ button:disabled {
     flex-direction: column;
   }
 }
+
+/* 3 slots de equipamento no card do jogador */
+.equipamentos {
+  list-style: none;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #333;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.equipamentos li {
+  margin-bottom: 4px;
+}
+
+.vazio {
+  color: #777;
+  font-style: italic;
+}
+
+/* Comparação de atributos nos cards de recompensa */
+.comparacao {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #ccc;
+}
+
+.melhor {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.pior {
+  color: #ff5252;
+  font-weight: bold;
+}

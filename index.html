@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roguelike RPG</title>
   <!-- Ao alterar style.css ou script.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <main id="game">
@@ -25,12 +25,18 @@
       <div class="lutadores">
         <div class="card">
           <h3 id="classe-jogador">Você</h3>
-          <p id="arma-jogador" class="arma-equipada"></p>
           <p id="status-jogador" class="status-texto"></p>
           <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
           <p id="hp-jogador"></p>
           <div class="barra"><div id="barra-mana" class="vida mana"></div></div>
           <p id="mp-jogador"></p>
+
+          <!-- 3 slots de equipamento do jogador -->
+          <ul class="equipamentos">
+            <li><strong>Arma:</strong> <span id="arma-jogador"></span></li>
+            <li><strong>Armadura:</strong> <span id="armadura-jogador"></span></li>
+            <li><strong>Acessório:</strong> <span id="acessorio-jogador"></span></li>
+          </ul>
         </div>
 
         <div id="card-inimigo" class="card">
@@ -75,6 +81,6 @@
 
   </main>
 
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

@@ -32,14 +32,31 @@ const AREAS = [
   { nome: "Abismo",              cor: "#9c27b0", inimigo: "Demônio",         boss: "Senhor do Abismo" },
 ];
 
-// Recompensas: o jogador escolhe 1 entre 3 após cada vitória.
+// Recompensas fixas (além dos equipamentos sorteados)
 const RECOMPENSAS = [
-  { id: "dano",   icone: "⚔️", nome: "Treinamento",  normal: 3,   boss: 6,  texto: v => `+${v} Dano Base` },
-  { id: "vida",   icone: "❤️", nome: "Vigor",        normal: 15,  boss: 30, texto: v => `+${v} Vida Máxima` },
-  { id: "mana",   icone: "💧", nome: "Sabedoria",    normal: 15,  boss: 30, texto: v => `+${v} Mana Máxima` },
-  { id: "defesa", icone: "🛡️", nome: "Armadura",     normal: 1,   boss: 2,  texto: v => `+${v} Defesa` },
-  { id: "arma",   icone: "🔥", nome: "Forjar Arma",  normal: 2,   boss: 4,  texto: v => `+${v} bônus na arma` },
-  { id: "cura",   icone: "✨", nome: "Descanso",     normal: 0.5, boss: 1,  texto: v => `Cura ${v * 100}% da vida` },
+  { id: "dano", icone: "⚔️", nome: "Treinamento", normal: 2,   boss: 4, texto: v => `+${v} Dano Base` },
+  { id: "cura", icone: "✨", nome: "Descanso",    normal: 0.4, boss: 0.8, texto: v => `Cura ${Math.round(v * 100)}% da vida` },
+];
+
+// Nomes de armas por tipo (cada classe só recebe armas do seu tipo)
+const ARMAS_POR_TIPO = {
+  "Espada":        ["Espada de Ferro", "Espada de Aço", "Espada Élfica", "Espada Rúnica", "Lâmina Lendária"],
+  "Arco":          ["Arco Curto", "Arco Composto", "Arco Élfico", "Arco de Teixo", "Arco Estelar"],
+  "Machado":       ["Machado de Ferro", "Machado de Aço", "Machado Anão", "Machado Rúnico", "Machado Titânico"],
+  "Cajado":        ["Cajado de Carvalho", "Cajado de Cristal", "Cajado Arcano", "Cajado Rúnico", "Cajado Celestial"],
+  "Adagas/Garras": ["Adagas de Ferro", "Garras de Aço", "Garras Selvagens", "Adagas Sombrias", "Garras Ancestrais"],
+  "Martelo":       ["Martelo de Ferro", "Martelo de Guerra", "Martelo Sagrado", "Martelo Rúnico", "Martelo Divino"],
+};
+
+const ARMADURAS_NOMES = [
+  "Túnica de Couro", "Cota de Malha", "Manto Élfico", "Peitoral de Aço", "Armadura Rúnica"
+];
+
+const ACESSORIOS_MODELOS = [
+  { nome: "Anel de Safira",  icone: "💍", tipo: "mana",   fator: 10 },
+  { nome: "Colar de Rubi",   icone: "📿", tipo: "hp",     fator: 15 },
+  { nome: "Anel de Ferro",   icone: "💍", tipo: "dano",   fator: 2  },
+  { nome: "Amuleto de Jade", icone: "🧿", tipo: "defesa", fator: 1  },
 ];
 
 const RODADAS_POR_AREA = 10;    // Boss a cada 10 rodadas
@@ -221,7 +238,9 @@ function montarTelaInicial() {
 function escolherClasse(classe) {
   jogador = {
     classe: classe,
-    arma: { ...classe.arma, nivel: 0 },
+    arma: { ...classe.arma },
+    armadura: null,
+    acessorio: null,
     hp: classe.hp,
     hpMaximo: classe.hp,
     mana: classe.mana,
@@ -235,16 +254,41 @@ function escolherClasse(classe) {
 }
 
 function danoDoJogador() {
-  return jogador.danoBase + jogador.arma.bonus;
+  const bonusAcessorio = jogador.acessorio && jogador.acessorio.dano ? jogador.acessorio.dano : 0;
+  return jogador.danoBase + jogador.arma.bonus + bonusAcessorio;
+}
+
+function defesaTotal() {
+  const defArmadura = jogador.armadura ? jogador.armadura.defesa : 0;
+  const defAcessorio = jogador.acessorio && jogador.acessorio.defesa ? jogador.acessorio.defesa : 0;
+  return jogador.defesa + defArmadura + defAcessorio;
+}
+
+function esquivaBonus() {
+  const esqArmadura = jogador.armadura ? jogador.armadura.esquiva : 0;
+  const esqAcessorio = jogador.acessorio && jogador.acessorio.esquiva ? jogador.acessorio.esquiva : 0;
+  return esqArmadura + esqAcessorio;
+}
+
+// Cada +5% de esquiva reduz em 1 o valor necessário no d20 (mínimo 2)
+function dificuldadeEsquiva() {
+  return Math.max(2, DIFICULDADE_ESQUIVA - Math.round(esquivaBonus() / 5));
 }
 
 function danoRecebido(danoInimigo) {
-  return Math.max(1, danoInimigo - jogador.defesa);
+  return Math.max(1, danoInimigo - defesaTotal());
 }
 
-function nomeDaArma() {
-  const arma = jogador.arma;
-  return arma.nivel > 0 ? `${arma.nome} +${arma.nivel}` : arma.nome;
+// Formata um texto curto para armadura ou acessório
+function textoEquipamento(item) {
+  if (!item) return `<span class="vazio">Nenhum</span>`;
+  const partes = [];
+  if (item.defesa)  partes.push(`+${item.defesa} Def`);
+  if (item.esquiva) partes.push(`+${item.esquiva}% Esq`);
+  if (item.dano)    partes.push(`+${item.dano} Dano`);
+  if (item.hp)      partes.push(`+${item.hp} HP`);
+  if (item.mana)    partes.push(`+${item.mana} MP`);
+  return `${item.icone} ${item.nome} <span class="bonus">(${partes.join(", ")})</span>`;
 }
 
 // ===== Combate =====
@@ -270,18 +314,22 @@ function atualizarCombate() {
   document.getElementById("titulo-rodada").textContent =
     ehRodadaDeBoss(rodada) ? `Rodada ${rodada} - BOSS` : `Rodada ${rodada}`;
 
-  // Jogador: classe, arma, status, HP e Mana
+  // Jogador: classe, status, HP, Mana e 3 slots de equipamento
   const classe = jogador.classe;
   const arma = jogador.arma;
+  const extraEsq = esquivaBonus() > 0 ? ` | 💨 +${esquivaBonus()}% Esq` : "";
   document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
-  document.getElementById("arma-jogador").innerHTML =
-    `${arma.icone} ${nomeDaArma()} <span class="bonus">+${arma.bonus} dano</span>`;
   document.getElementById("status-jogador").textContent =
-    `⚔️ Dano ${danoDoJogador()} (${jogador.danoBase} + ${arma.bonus}) | 🛡️ Defesa ${jogador.defesa}`;
+    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}`;
   document.getElementById("hp-jogador").textContent = `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
   document.getElementById("barra-jogador").style.width = (jogador.hp / jogador.hpMaximo) * 100 + "%";
   document.getElementById("mp-jogador").textContent = `Mana: ${jogador.mana} / ${jogador.manaMaximo}`;
   document.getElementById("barra-mana").style.width = (jogador.mana / jogador.manaMaximo) * 100 + "%";
+
+  document.getElementById("arma-jogador").innerHTML =
+    `${arma.icone} ${arma.nome} <span class="bonus">(+${arma.bonus} Dano)</span>`;
+  document.getElementById("armadura-jogador").innerHTML = textoEquipamento(jogador.armadura);
+  document.getElementById("acessorio-jogador").innerHTML = textoEquipamento(jogador.acessorio);
 
   // Inimigo
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
@@ -332,7 +380,7 @@ async function atacar() {
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — Você errou o ataque!`);
   } else {
-    registrar(`🎲 d20: ${dado} (${resultado.tipo}) — Você ataca com ${nomeDaArma()} e causa ${resultado.dano} de dano.`);
+    registrar(`🎲 d20: ${dado} (${resultado.tipo}) — Você ataca com ${jogador.arma.nome} e causa ${resultado.dano} de dano.`);
     if (causarDano(resultado.dano)) return;
   }
 
@@ -365,17 +413,18 @@ async function usarHabilidade() {
   await turnoDoInimigo();
 }
 
-// Ação 3: tentar esquivar do próximo ataque do inimigo (rola d20; >= 10 funciona)
+// Ação 3: tentar esquivar do próximo ataque do inimigo (bônus de equipamento reduz a dificuldade)
 async function esquivar() {
   if (!combateAtivo || rolandoDado) return;
 
+  const alvo = dificuldadeEsquiva();
   const dado = await rolarD20("Esquiva");
-  if (dado >= DIFICULDADE_ESQUIVA) {
+  if (dado >= alvo) {
     jogador.esquivando = true;
-    registrar(`🎲 d20: ${dado} — 💨 Você se prepara para esquivar!`);
+    registrar(`🎲 d20: ${dado} (precisava ${alvo}+) — 💨 Você se prepara para esquivar!`);
   } else {
     jogador.esquivando = false;
-    registrar(`🎲 d20: ${dado} — Você tropeçou e não conseguiu esquivar!`);
+    registrar(`🎲 d20: ${dado} (precisava ${alvo}+) — Você tropeçou e não conseguiu esquivar!`);
   }
 
   await turnoDoInimigo();
@@ -443,6 +492,83 @@ function vencer() {
   setTimeout(() => mostrarTela("tela-vitoria"), 600);
 }
 
+// Gera uma arma do mesmo tipo da classe do jogador, escalada pela rodada
+function gerarArma(deBoss) {
+  const tipo = jogador.classe.arma.tipo;
+  const nomes = ARMAS_POR_TIPO[tipo];
+  const nivel = Math.min(nomes.length - 1, Math.floor((rodada - 1) / 6));
+  const bonus = 5 + Math.floor(rodada * 0.9) + Math.floor(Math.random() * 3) + (deBoss ? 3 : 0);
+
+  return {
+    categoria: "equipamento",
+    slot: "arma",
+    icone: jogador.classe.arma.icone,
+    nome: nomes[nivel],
+    item: { nome: nomes[nivel], tipo: tipo, icone: jogador.classe.arma.icone, bonus: bonus },
+    descricao: `+${bonus} Dano`,
+  };
+}
+
+// Gera uma armadura/roupa escalada pela rodada
+function gerarArmadura(deBoss) {
+  const nivel = Math.min(ARMADURAS_NOMES.length - 1, Math.floor((rodada - 1) / 6));
+  const defesa = 2 + Math.floor(rodada / 3) + (deBoss ? 2 : 0);
+  const esquiva = (Math.floor(Math.random() * 3) + (deBoss ? 1 : 0)) * 5; // 0%, 5%, 10% ou 15%
+  const nome = ARMADURAS_NOMES[nivel];
+
+  const partes = [`+${defesa} Defesa`];
+  if (esquiva > 0) partes.push(`+${esquiva}% Esquiva`);
+
+  return {
+    categoria: "equipamento",
+    slot: "armadura",
+    icone: "🧥",
+    nome: nome,
+    item: { nome: nome, icone: "🧥", defesa: defesa, esquiva: esquiva },
+    descricao: partes.join(" e "),
+  };
+}
+
+// Gera um acessório (Anel ou Colar) escalado pela rodada
+function gerarAcessorio(deBoss) {
+  const modelo = ACESSORIOS_MODELOS[Math.floor(Math.random() * ACESSORIOS_MODELOS.length)];
+  const escala = 1 + Math.floor(rodada / 4) + (deBoss ? 1 : 0);
+  const valor = modelo.fator * escala;
+  const item = { nome: modelo.nome, icone: modelo.icone, [modelo.tipo]: valor };
+
+  const rotulos = { mana: "Mana Máxima", hp: "Vida Máxima", dano: "Dano", defesa: "Defesa" };
+  return {
+    categoria: "equipamento",
+    slot: "acessorio",
+    icone: modelo.icone,
+    nome: modelo.nome,
+    item: item,
+    descricao: `+${valor} ${rotulos[modelo.tipo]}`,
+  };
+}
+
+// Monta o texto de comparação entre o equipamento novo e o atual
+function textoComparacao(recompensa) {
+  const atual = jogador[recompensa.slot];
+  if (recompensa.slot === "arma") {
+    const diff = recompensa.item.bonus - atual.bonus;
+    const classe = diff > 0 ? "melhor" : diff < 0 ? "pior" : "";
+    const sinal = diff > 0 ? `+${diff}` : `${diff}`;
+    return `Atual: ${atual.nome} (+${atual.bonus}) <span class="${classe}">[${sinal} Dano]</span>`;
+  }
+  if (!atual) {
+    return `<span class="melhor">Slot vazio (Novo equipamento!)</span>`;
+  }
+  const detalhesAtual = [];
+  if (atual.defesa)  detalhesAtual.push(`+${atual.defesa} Def`);
+  if (atual.esquiva) detalhesAtual.push(`+${atual.esquiva}% Esq`);
+  if (atual.dano)    detalhesAtual.push(`+${atual.dano} Dano`);
+  if (atual.hp)      detalhesAtual.push(`+${atual.hp} HP`);
+  if (atual.mana)    detalhesAtual.push(`+${atual.mana} MP`);
+  return `Substitui: ${atual.nome} (${detalhesAtual.join(", ")})`;
+}
+
+// Sorteia 3 opções variadas (sempre incluindo equipamentos e/ou melhorias)
 function montarRecompensas(deBoss) {
   recompensaEscolhida = false;
   document.getElementById("btn-proxima").disabled = true;
@@ -452,17 +578,29 @@ function montarRecompensas(deBoss) {
   const lista = document.getElementById("lista-recompensas");
   lista.innerHTML = "";
 
-  sortear(RECOMPENSAS, 3).forEach(recompensa => {
-    const valor = deBoss ? recompensa.boss : recompensa.normal;
+  const extras = RECOMPENSAS.map(r => {
+    const valor = deBoss ? r.boss : r.normal;
+    return { categoria: "bonus", id: r.id, icone: r.icone, nome: r.nome, valor: valor, descricao: r.texto(valor) };
+  });
+
+  const opcoes = sortear([gerarArma(deBoss), gerarArmadura(deBoss), gerarAcessorio(deBoss), ...extras], 3);
+
+  opcoes.forEach(opcao => {
     const card = document.createElement("div");
     card.className = "card arma recompensa";
     card.tabIndex = 0;
+
+    const comparacao = opcao.categoria === "equipamento"
+      ? `<p class="comparacao">${textoComparacao(opcao)}</p>`
+      : "";
+
     card.innerHTML = `
-      <div class="icone">${recompensa.icone}</div>
-      <h3>${recompensa.nome}</h3>
-      <p>${recompensa.texto(valor)}</p>
+      <div class="icone">${opcao.icone}</div>
+      <h3>${opcao.nome}</h3>
+      <p>${opcao.descricao}</p>
+      ${comparacao}
     `;
-    const escolher = () => escolherRecompensa(recompensa, valor, card);
+    const escolher = () => escolherRecompensa(opcao, card);
     card.addEventListener("click", escolher);
     card.addEventListener("keydown", evento => {
       if (evento.key === "Enter" || evento.key === " ") {
@@ -474,24 +612,36 @@ function montarRecompensas(deBoss) {
   });
 }
 
-function escolherRecompensa(recompensa, valor, card) {
+// Aplica a recompensa escolhida e faz a troca inteligente do slot de equipamento
+function escolherRecompensa(opcao, card) {
   if (recompensaEscolhida) return;
   recompensaEscolhida = true;
 
-  switch (recompensa.id) {
-    case "dano":   jogador.danoBase += valor; break;
-    case "vida":   jogador.hpMaximo += valor; jogador.hp += valor; break;
-    case "mana":   jogador.manaMaximo += valor; jogador.mana += valor; break;
-    case "defesa": jogador.defesa += valor; break;
-    case "arma":   jogador.arma.bonus += valor; jogador.arma.nivel++; break;
-    case "cura":   curarJogador(jogador.hpMaximo * valor); break;
+  if (opcao.categoria === "equipamento") {
+    const antigo = jogador[opcao.slot];
+    const novo = opcao.item;
+
+    // Se o acessório antigo dava HP/Mana máxima, remove o bônus antigo antes de aplicar o novo
+    if (antigo && antigo.hp) jogador.hpMaximo = Math.max(10, jogador.hpMaximo - antigo.hp);
+    if (antigo && antigo.mana) jogador.manaMaximo = Math.max(0, jogador.manaMaximo - antigo.mana);
+
+    if (novo.hp) { jogador.hpMaximo += novo.hp; jogador.hp += novo.hp; }
+    if (novo.mana) { jogador.manaMaximo += novo.mana; jogador.mana += novo.mana; }
+
+    jogador.hp = Math.max(1, Math.min(jogador.hp, jogador.hpMaximo));
+    jogador.mana = Math.max(0, Math.min(jogador.mana, jogador.manaMaximo));
+    jogador[opcao.slot] = novo;
+  } else if (opcao.id === "dano") {
+    jogador.danoBase += opcao.valor;
+  } else if (opcao.id === "cura") {
+    curarJogador(jogador.hpMaximo * opcao.valor);
   }
 
   document.querySelectorAll("#lista-recompensas .recompensa").forEach(c => {
     c.classList.add(c === card ? "escolhida" : "descartada");
   });
   document.getElementById("resumo-jogador").textContent =
-    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ⚔️ ${danoDoJogador()} | 🛡️ ${jogador.defesa}`;
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ⚔️ ${danoDoJogador()} | 🛡️ ${defesaTotal()}`;
   document.getElementById("btn-proxima").disabled = false;
 }
 
