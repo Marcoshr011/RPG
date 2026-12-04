@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roguelike RPG</title>
   <!-- Ao alterar style.css ou script.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <main id="game">
@@ -29,6 +29,8 @@
           <p id="status-jogador" class="status-texto"></p>
           <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
           <p id="hp-jogador"></p>
+          <div class="barra"><div id="barra-mana" class="vida mana"></div></div>
+          <p id="mp-jogador"></p>
         </div>
 
         <div id="card-inimigo" class="card">
@@ -39,14 +41,28 @@
         </div>
       </div>
 
-      <button id="btn-atacar">Atacar</button>
+      <!-- Simulação visual do dado d20 -->
+      <div class="dado-area">
+        <div id="dado-d20" class="dado-d20">20</div>
+        <span id="dado-texto">Escolha uma ação para rolar o d20</span>
+      </div>
+
+      <!-- 3 ações do jogador -->
+      <div class="acoes">
+        <button id="btn-atacar">⚔️ Atacar</button>
+        <button id="btn-habilidade">✨ Habilidade</button>
+        <button id="btn-esquivar">💨 Esquivar</button>
+      </div>
       <div id="log" class="log"></div>
     </section>
 
-    <!-- Tela 3: vitória -->
+    <!-- Tela 3: vitória + recompensas -->
     <section id="tela-vitoria" class="tela">
       <h2>Vitória!</h2>
       <p id="texto-vitoria"></p>
+      <h3 id="titulo-recompensa" class="titulo-recompensa"></h3>
+      <div id="lista-recompensas" class="armas"></div>
+      <p id="resumo-jogador" class="status-texto"></p>
       <button id="btn-proxima">Próxima Rodada</button>
     </section>
 
@@ -59,6 +75,6 @@
 
   </main>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

@@ -257,3 +257,89 @@ button:disabled {
     height: 110px;
   }
 }
+
+/* Barra de Mana */
+.vida.mana {
+  background: #2196f3;
+}
+
+/* Simulação visual do dado d20 */
+.dado-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.dado-d20 {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #222;
+  border: 2px solid #bb86fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.dado-d20.rolando {
+  animation: tremer 0.12s infinite;
+  border-color: #ffd54f;
+}
+
+.dado-d20.critico {
+  border-color: #ffd54f;
+  color: #ffd54f;
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.5);
+}
+
+.dado-d20.falha {
+  border-color: #ff5252;
+  color: #ff5252;
+}
+
+@keyframes tremer {
+  0%   { transform: rotate(-6deg) scale(1.05); }
+  50%  { transform: rotate(6deg) scale(1.05); }
+  100% { transform: rotate(-6deg) scale(1.05); }
+}
+
+/* Botões de ação no combate */
+.acoes {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.acoes button {
+  margin-top: 0;
+  padding: 12px 18px;
+}
+
+/* Tela de recompensas */
+.titulo-recompensa {
+  margin: 16px 0 12px;
+  color: #ffd54f;
+}
+
+.recompensa.escolhida {
+  border: 2px solid #4caf50;
+}
+
+.recompensa.descartada {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .acoes {
+    flex-direction: column;
+  }
+}
