@@ -100,6 +100,68 @@ let ultimoDadoNatural = 0;
 let acaoAcampamentoUsada = false;
 let proximoCaminho = null;
 let veioDeBoss = false;
+let ultimoCaminhoTipo = null;
+
+const CAMINHOS_POOL = [
+  {
+    tipo: "emboscada_tesouro",
+    bonusDrop: true,
+    icone: "🔥",
+    nome: "Covil de Elite",
+    descricaoRevelada: "Inimigo com +35% HP e +25% Dano, mas 100% de drop e 2 opções de Relíquia/Equipamento.",
+    descricaoOculta: "Rugidos ecoam de uma câmara guardada por baús antigos...",
+  },
+  {
+    tipo: "altar_sangue",
+    icone: "🩸",
+    nome: "Altar Sangrento",
+    descricaoRevelada: "Sacrifique 20% do HP atual para ganhar +4 Dano no próximo combate e +1 Poção de Vida.",
+    descricaoOculta: "Um altar manchado oferece poder em troca de vitalidade...",
+  },
+  {
+    tipo: "fonte_arcana",
+    icone: "🔮",
+    nome: "Fonte de Mana",
+    descricaoRevelada: "Restaura 50% da Mana Máxima, mas atrai um inimigo mágico (+20% Dano, -15% HP).",
+    descricaoOculta: "Energia arcana pulsa nas pedras, atraindo algo...",
+  },
+  {
+    tipo: "ferreiro_errante",
+    icone: "⚒️",
+    nome: "Forja Abandonada",
+    descricaoRevelada: "Teste d20 + FOR ≥ 11: +2 Dano na arma atual; se falhar, perde 10% HP. Combate normal.",
+    descricaoOculta: "Brasas antigas ainda ardem em uma bigorna solitária...",
+  },
+  {
+    tipo: "atalho_furtivo",
+    icone: "🌑",
+    nome: "Passagem Estreita",
+    descricaoRevelada: "Teste d20 + DES ≥ 12: inimigo com -25% HP; se falhar, começa com Veneno (2 turnos).",
+    descricaoOculta: "Fenda estreita nas rochas, silenciosa e traiçoeira...",
+  },
+  {
+    tipo: "santuario_antigo",
+    raro: true,
+    icone: "✨",
+    nome: "Santuário Esquecido",
+    descricaoRevelada: "Local seguro sem combate: cura 25% HP e entrega 1 Consumível aleatório.",
+    descricaoOculta: "Uma luz serena emana de uma capela intacta...",
+  },
+  {
+    tipo: "arena_sombria",
+    icone: "💀",
+    nome: "Desafio Mortal",
+    descricaoRevelada: "Inimigo com +30% Dano, mas ao derrotá-lo você ganha +1 permanente em um atributo.",
+    descricaoOculta: "Tambores de guerra ecoam em uma arena sombria...",
+  },
+  {
+    tipo: "estrada_velha",
+    icone: "🧭",
+    nome: "Estrada Antiga",
+    descricaoRevelada: "Combate padrão da rodada, com +50% de chance de dropar consumíveis extras.",
+    descricaoOculta: "Estrada antiga marcada por caravanas perdidas...",
+  },
+];
 
 // ===== Funções auxiliares =====
 
@@ -147,23 +209,34 @@ function aplicarVisualDaArea(area) {
 
 function criarInimigo(numeroRodada) {
   const area = obterArea(numeroRodada);
-  let hp = 42 + (numeroRodada - 1) * 9;
-  let dano = 9 + Math.floor((numeroRodada - 1) * 1.9);
+  let hp = 52 + (numeroRodada - 1) * 13;
+  let dano = 11 + Math.floor((numeroRodada - 1) * 2.3);
+  let defesa = Math.floor((numeroRodada - 1) / 3);
 
-  if (proximoCaminho && proximoCaminho.tipo === "perigoso") {
-    hp = Math.round(hp * 1.3);
-    dano = Math.round(dano * 1.3);
-  } else if (proximoCaminho && proximoCaminho.tipo === "atalho") {
-    hp = Math.round(hp * 0.85);
+  if (proximoCaminho) {
+    if (proximoCaminho.tipo === "emboscada_tesouro" || proximoCaminho.tipo === "perigoso") {
+      hp = Math.round(hp * 1.35);
+      dano = Math.round(dano * 1.25);
+    } else if (proximoCaminho.tipo === "fonte_arcana") {
+      hp = Math.round(hp * 0.85);
+      dano = Math.round(dano * 1.2);
+    } else if (proximoCaminho.tipo === "atalho_furtivo" && proximoCaminho.enfraquecido) {
+      hp = Math.round(hp * 0.75);
+    } else if (proximoCaminho.tipo === "atalho") {
+      hp = Math.round(hp * 0.85);
+    } else if (proximoCaminho.tipo === "arena_sombria") {
+      dano = Math.round(dano * 1.3);
+    }
   }
 
   if (ehRodadaDeBoss(numeroRodada)) {
-    hp = hp * 4;
-    dano = Math.floor(dano * 1.6);
-    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, boss: true, defendendo: false };
+    hp = Math.round(hp * 4.5);
+    dano = Math.floor(dano * 1.7);
+    defesa += 3;
+    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: true, defendendo: false };
   }
 
-  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, boss: false, defendendo: false };
+  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: false, defendendo: false };
 }
 
 function curarJogador(quantidade) {
@@ -436,8 +509,9 @@ function textoAddons() {
 function danoDoJogador() {
   const bonusAcessorio = jogador.acessorio && jogador.acessorio.dano ? jogador.acessorio.dano : 0;
   const bonusPedra = jogador.reliquias.some(r => r.id === "pedraAmolar") ? 2 : 0;
+  const bonusCaminho = jogador.bonusDanoCaminho || 0;
   const penalidade = jogador.maldicao > 0 ? 2 : 0;
-  let dano = Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio + modificadorDano() + bonusPedra - penalidade);
+  let dano = Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio + modificadorDano() + bonusPedra + bonusCaminho - penalidade);
   if (jogador.oleoAtivo) dano = Math.round(dano * 1.6);
   return dano;
 }
@@ -1085,7 +1159,7 @@ function atualizarCombate() {
   // Inimigo + intenção anunciada
   document.getElementById("icone-inimigo").innerHTML = svgIcone(inimigo.boss ? "boss" : "monstro");
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
-  document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano}`;
+  document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano} | 🛡️ Def ${inimigo.defesa || 0}`;
   document.getElementById("hp-inimigo").textContent = `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;
   document.getElementById("barra-inimigo").style.width = (inimigo.hp / inimigo.hpMaximo) * 100 + "%";
   atualizarIntencaoInimigo();
@@ -1119,9 +1193,9 @@ function atualizarBotoesDeAcao() {
 }
 
 function causarDano(dano) {
-  let danoFinal = dano;
+  let danoFinal = Math.max(1, dano - (inimigo.defesa || 0));
   if (inimigo.defendendo) {
-    danoFinal = Math.max(1, Math.floor(dano * 0.5));
+    danoFinal = Math.max(1, Math.floor(danoFinal * 0.5));
     inimigo.defendendo = false;
     registrar(`🛡️ ${inimigo.nome} estava em postura defensiva e reduziu o dano para ${danoFinal}!`);
   }
@@ -1413,7 +1487,9 @@ function aplicarDanoAoJogador(danoBruto) {
 // Turno do inimigo: executa exatamente a intenção anunciada e sorteia a próxima
 async function turnoDoInimigo() {
   const acao = inimigo.intencao;
-  const dado = await rolarD20(inimigo.nome, jogador.vulneravel);
+  const ehOfensivo = acao !== "defesa" && acao !== "maldicao";
+  const bonusInimigo = ehOfensivo ? Math.floor(rodada / 3) + (inimigo.boss ? 2 : 0) : 0;
+  const dado = await rolarD20(inimigo.nome, jogador.vulneravel, bonusInimigo);
   const avatarInimigo = document.getElementById("avatar-inimigo");
   const avatarJogador = document.getElementById("avatar-jogador");
   const arena = document.getElementById("arena");
@@ -1577,10 +1653,32 @@ function vencer() {
   const manaExtra = jogador.reliquias.some(r => r.id === "caliceArcano") ? 6 : 0;
   const manaRec = recuperarMana(REGEN_MANA_TURNO + manaExtra);
 
+  jogador.bonusDanoCaminho = 0;
+
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
     `(+${cura} HP, +${manaRec} Mana)`;
   if (inimigo.boss) {
     texto += ` Nova área liberada: ${obterArea(rodada + 1).nome}!`;
+  }
+  if (proximoCaminho && proximoCaminho.tipo === "arena_sombria") {
+    const attrs = [
+      { chave: "forca", nome: "FOR" },
+      { chave: "destreza", nome: "DES" },
+      { chave: "inteligencia", nome: "INT" },
+      { chave: "percepcao", nome: "PER" },
+    ];
+    const escolhido = attrs[Math.floor(Math.random() * attrs.length)];
+    jogador.atributos[escolhido.chave] += 1;
+    if (escolhido.chave === "inteligencia") {
+      jogador.manaMaximo += 5;
+      jogador.mana += 5;
+    }
+    texto += ` 💀 Desafio Mortal concluído: +1 ${escolhido.nome} permanente!`;
+  } else if (proximoCaminho && proximoCaminho.tipo === "estrada_velha" && Math.random() < 0.5) {
+    const chaves = Object.keys(CONSUMIVEIS);
+    const item = CONSUMIVEIS[chaves[Math.floor(Math.random() * chaves.length)]];
+    jogador.mochila[item.id] = (jogador.mochila[item.id] || 0) + 1;
+    texto += ` 🧭 Saque extra na Estrada Antiga: +1 ${item.icone} ${item.nome}!`;
   }
   document.getElementById("texto-vitoria").textContent = texto;
 
@@ -1755,7 +1853,15 @@ function montarRecompensas(deBoss) {
   const reliquia = gerarReliquia();
   if (reliquia) pool.push(reliquia);
 
-  const opcoes = sortear(pool, 3);
+  let opcoes;
+  if (proximoCaminho && proximoCaminho.tipo === "emboscada_tesouro") {
+    const especiais = pool.filter(p => p.categoria === "equipamento" || p.categoria === "reliquia");
+    const restantes = pool.filter(p => !especiais.includes(p));
+    const garantidas = sortear(especiais, 2);
+    opcoes = [...garantidas, ...sortear(restantes, 3 - garantidas.length)];
+  } else {
+    opcoes = sortear(pool, 3);
+  }
 
   opcoes.forEach(opcao => {
     const card = document.createElement("div");
@@ -1882,53 +1988,30 @@ function montarCaminhos() {
   lista.innerHTML = "";
 
   const percepcaoAlta = jogador.atributos.percepcao >= 4;
-  const especiais = [
-    {
-      tipo: "perigoso",
-      bonusDrop: true,
-      icone: "🔥",
-      nome: "Trilha Perigosa",
-      descricao: percepcaoAlta
-        ? "Inimigo +30% mais forte, mas 100% de chance de recompensa."
-        : "Pegadas profundas e baús antigos à vista... (Percepção baixa)",
-    },
-    {
-      tipo: "santuario",
-      icone: "✨",
-      nome: "Santuário Oculto",
-      descricao: percepcaoAlta
-        ? "Local seguro sem combate: cura 25% HP e dá 1 Poção."
-        : "Uma luz azulada brilha entre as sombras... (Percepção baixa)",
-    },
-    {
-      tipo: "atalho",
-      icone: "🌑",
-      nome: "Atalho Sombrio",
-      descricao: percepcaoAlta
-        ? "Inimigo com -15% HP, mas 40% de chance de emboscada (-10% HP) ao entrar."
-        : "Passagem estreita e silenciosa... (Percepção baixa)",
-    },
-  ];
+  const disponiveis = CAMINHOS_POOL.filter(c => {
+    if (c.tipo === "santuario_antigo" && ultimoCaminhoTipo === "santuario_antigo") return false;
+    return true;
+  });
 
-  const caminhoEspecial = especiais[Math.floor(Math.random() * especiais.length)];
-  const opcoes = [
-    {
-      tipo: "normal",
-      icone: "🧭",
-      nome: "Trilha Principal",
-      descricao: "Seguir pelo caminho padrão rumo ao próximo combate.",
-    },
-    caminhoEspecial,
-  ];
+  // Santuário Esquecido é raro: se sorteado, tem 45% de chance de ser mantido; senão é substituído
+  let opcoes = sortear(disponiveis, 3);
+  const idxSantuario = opcoes.findIndex(c => c.tipo === "santuario_antigo");
+  if (idxSantuario !== -1 && Math.random() > 0.45) {
+    const reserva = disponiveis.find(c => c.tipo !== "santuario_antigo" && !opcoes.includes(c));
+    if (reserva) opcoes[idxSantuario] = reserva;
+  }
 
-  opcoes.forEach(caminho => {
+  opcoes.forEach((caminho, index) => {
+    const revelado = percepcaoAlta || index === 0;
+    const descricao = revelado ? caminho.descricaoRevelada : caminho.descricaoOculta;
+
     const card = document.createElement("div");
     card.className = "card arma";
     card.tabIndex = 0;
     card.innerHTML = `
       <div class="icone">${caminho.icone}</div>
       <h3>${caminho.nome}</h3>
-      <p class="descricao">${caminho.descricao}</p>
+      <p class="descricao">${descricao}</p>
     `;
     card.addEventListener("click", () => seguirCaminho(caminho));
     card.addEventListener("keydown", evento => {
@@ -1987,28 +2070,68 @@ function executarAcaoAcampamento(tipo, cardEl) {
 
 function seguirCaminho(caminho) {
   veioDeBoss = false;
+  ultimoCaminhoTipo = caminho.tipo;
   rodada++;
 
-  if (caminho.tipo === "santuario") {
-    curarJogador(jogador.hpMaximo * 0.25);
-    jogador.mochila.pocaoVida = (jogador.mochila.pocaoVida || 0) + 1;
+  if (caminho.tipo === "santuario_antigo" || caminho.tipo === "santuario") {
+    const cura = curarJogador(jogador.hpMaximo * 0.25);
+    const chaves = Object.keys(CONSUMIVEIS);
+    const item = CONSUMIVEIS[chaves[Math.floor(Math.random() * chaves.length)]];
+    jogador.mochila[item.id] = (jogador.mochila[item.id] || 0) + 1;
     abrirTelaJornada();
     document.getElementById("jornada-resultado").textContent =
-      "✨ Você descansou no Santuário (+HP e +1 Poção de Vida) e avançou 1 etapa!";
+      `✨ Santuário Esquecido: +${cura} HP e +1 ${item.icone} ${item.nome}!`;
     return;
   }
 
-  if (caminho.tipo === "atalho" && Math.random() < 0.40) {
+  let msgEntrada = "";
+  let venenoInicial = 0;
+  let caminhoAplicado = { ...caminho };
+
+  if (caminho.tipo === "altar_sangue") {
+    const sacrificio = Math.max(1, Math.floor(jogador.hp * 0.20));
+    jogador.hp = Math.max(1, jogador.hp - sacrificio);
+    jogador.bonusDanoCaminho = 4;
+    jogador.mochila.pocaoVida = (jogador.mochila.pocaoVida || 0) + 1;
+    msgEntrada = `🩸 Altar Sangrento: sacrificou ${sacrificio} HP para ganhar +4 Dano neste combate e +1 Poção de Vida!`;
+  } else if (caminho.tipo === "fonte_arcana") {
+    const manaRec = recuperarMana(jogador.manaMaximo * 0.50);
+    msgEntrada = `🔮 Fonte de Mana: recuperou ${manaRec} Mana, mas atraiu um inimigo mágico!`;
+  } else if (caminho.tipo === "ferreiro_errante") {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const total = d20 + jogador.atributos.forca;
+    if (total >= 11) {
+      jogador.arma.bonus += 2;
+      msgEntrada = `⚒️ Forja Abandonada (d20: ${d20} + ${jogador.atributos.forca} FOR = ${total}): sua arma ganhou +2 Dano!`;
+    } else {
+      const danoForja = Math.max(1, Math.round(jogador.hpMaximo * 0.10));
+      jogador.hp = Math.max(1, jogador.hp - danoForja);
+      msgEntrada = `⚒️ Forja Abandonada (d20: ${d20} + ${jogador.atributos.forca} FOR = ${total}): faíscas causaram ${danoForja} de dano!`;
+    }
+  } else if (caminho.tipo === "atalho_furtivo") {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const total = d20 + jogador.atributos.destreza;
+    if (total >= 12) {
+      caminhoAplicado.enfraquecido = true;
+      msgEntrada = `🌑 Passagem Estreita (d20: ${d20} + ${jogador.atributos.destreza} DES = ${total}): você surpreendeu o inimigo (-25% HP)!`;
+    } else {
+      venenoInicial = 2;
+      msgEntrada = `🌑 Passagem Estreita (d20: ${d20} + ${jogador.atributos.destreza} DES = ${total}): armadilha tóxica! Você começa com Veneno (2 turnos).`;
+    }
+  } else if (caminho.tipo === "atalho" && Math.random() < 0.40) {
     const danoEmboscada = Math.round(jogador.hpMaximo * 0.10);
     jogador.hp = Math.max(1, jogador.hp - danoEmboscada);
-    proximoCaminho = caminho;
-    iniciarCombate();
-    registrar("⚠️ Você sofreu uma emboscada no atalho!");
-    return;
+    msgEntrada = "⚠️ Você sofreu uma emboscada no atalho!";
   }
 
-  proximoCaminho = caminho;
+  proximoCaminho = caminhoAplicado;
   iniciarCombate();
+
+  if (venenoInicial > 0) {
+    jogador.veneno = venenoInicial;
+    atualizarCombate();
+  }
+  if (msgEntrada) registrar(msgEntrada);
 }
 
 function reiniciar() {
