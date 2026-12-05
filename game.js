@@ -4,23 +4,35 @@
 // Dano total = Dano Base + bônus da arma. A Defesa reduz o dano recebido.
 const CLASSES = [
   { nome: "Guerreiro", icone: "⚔️", hp: 110, mana: 40, danoBase: 8, defesa: 2, descricao: "Equilibrado e versátil",
+    atributos: { forca: 4, destreza: 2, inteligencia: 1, percepcao: 2 },
     arma: { nome: "Espada Longa",     tipo: "Espada",        icone: "🗡️", bonus: 4 },
-    habilidade: { nome: "Golpe Poderoso", custo: 20, descricao: "Causa 2x o dano", multiplicador: 2 } },
+    habilidade: { nome: "Golpe Poderoso", custo: 20, descricao: "Causa 2x o dano", multiplicador: 2 },
+    habilidade2: { nome: "Grito de Guerra", custo: 15, tipo: "buffForca", turnos: 3, descricao: "+3 Força e +2 Defesa por 3 turnos" } },
   { nome: "Elfo",      icone: "🧝", hp: 85,  mana: 50, danoBase: 9, defesa: 1, descricao: "Ágil e preciso",
+    atributos: { forca: 1, destreza: 4, inteligencia: 2, percepcao: 4 },
     arma: { nome: "Arco Élfico",      tipo: "Arco",          icone: "🏹", bonus: 6 },
-    habilidade: { nome: "Tiro Certeiro", custo: 20, descricao: "Causa 2.5x o dano", multiplicador: 2.5 } },
+    habilidade: { nome: "Tiro Certeiro", custo: 20, descricao: "Causa 2.5x o dano", multiplicador: 2.5 },
+    habilidade2: { nome: "Olhos de Águia", custo: 15, tipo: "garanteCritico", turnos: 1, descricao: "Próximo ataque tem acerto Crítico garantido" } },
   { nome: "Anão",      icone: "🧔", hp: 125, mana: 40, danoBase: 7, defesa: 3, descricao: "Robusto e teimoso",
+    atributos: { forca: 4, destreza: 1, inteligencia: 1, percepcao: 3 },
     arma: { nome: "Machado de Guerra", tipo: "Machado",      icone: "🪓", bonus: 6 },
-    habilidade: { nome: "Fúria Anã", custo: 20, descricao: "Causa 1.8x o dano e cura 15% da vida", multiplicador: 1.8, curaVida: 0.15 } },
+    habilidade: { nome: "Fúria Anã", custo: 20, descricao: "Causa 1.8x o dano e cura 15% da vida", multiplicador: 1.8, curaVida: 0.15 },
+    habilidade2: { nome: "Pele de Pedra", custo: 15, tipo: "pelePedra", turnos: 2, descricao: "Reduz dano recebido pela metade por 2 turnos" } },
   { nome: "Mago",      icone: "🧙", hp: 70,  mana: 80, danoBase: 9, defesa: 0, descricao: "Frágil, mas devastador",
+    atributos: { forca: 0, destreza: 2, inteligencia: 5, percepcao: 2 },
     arma: { nome: "Cajado Arcano",    tipo: "Cajado",        icone: "🪄", bonus: 9 },
-    habilidade: { nome: "Bola de Fogo", custo: 25, descricao: "Causa 3x o dano", multiplicador: 3 } },
+    habilidade: { nome: "Bola de Fogo", custo: 25, descricao: "Causa 3x o dano", multiplicador: 3 },
+    habilidade2: { nome: "Barreira Arcana", custo: 20, tipo: "escudo", valor: 30, descricao: "Cria escudo arcano de 30 HP" } },
   { nome: "Druida",    icone: "🌿", hp: 90,  mana: 60, danoBase: 8, defesa: 2, descricao: "Selvagem e resiliente",
+    atributos: { forca: 2, destreza: 3, inteligencia: 3, percepcao: 3 },
     arma: { nome: "Garras Selvagens", tipo: "Adagas/Garras", icone: "🐾", bonus: 6 },
-    habilidade: { nome: "Mordida Selvagem", custo: 20, descricao: "Causa 1.6x o dano e cura metade do dano", multiplicador: 1.6, rouboVida: 0.5 } },
+    habilidade: { nome: "Mordida Selvagem", custo: 20, descricao: "Causa 1.6x o dano e cura metade do dano", multiplicador: 1.6, rouboVida: 0.5 },
+    habilidade2: { nome: "Regeneração", custo: 18, tipo: "regen", turnos: 3, descricao: "Cura 12% do HP e +3 Mana por 3 turnos" } },
   { nome: "Paladino",  icone: "🛡️", hp: 130, mana: 60, danoBase: 6, defesa: 4, descricao: "Defensor sagrado",
+    atributos: { forca: 3, destreza: 1, inteligencia: 3, percepcao: 2 },
     arma: { nome: "Martelo Sagrado",  tipo: "Martelo",       icone: "🔨", bonus: 5 },
-    habilidade: { nome: "Luz Sagrada", custo: 25, descricao: "Causa 1.5x o dano e cura 25% da vida", multiplicador: 1.5, curaVida: 0.25 } },
+    habilidade: { nome: "Luz Sagrada", custo: 25, descricao: "Causa 1.5x o dano e cura 25% da vida", multiplicador: 1.5, curaVida: 0.25 },
+    habilidade2: { nome: "Aura Sagrada", custo: 20, tipo: "purificar", descricao: "Remove maldição, cura 15% HP e dá +3 Defesa por 2 turnos" } },
 ];
 
 // Áreas do jogo: mudam a cada Boss derrotado (a cada 10 rodadas)
@@ -79,6 +91,9 @@ let rodada = 1;
 let combateAtivo = false;
 let rolandoDado = false;
 let recompensaEscolhida = false;
+let ultimoDadoNatural = 0;
+let acaoAcampamentoUsada = false;
+let proximoCaminho = null;
 
 // ===== Funções auxiliares =====
 
@@ -129,6 +144,13 @@ function criarInimigo(numeroRodada) {
   let hp = 28 + (numeroRodada - 1) * 6;
   let dano = 7 + Math.floor((numeroRodada - 1) * 1.4);
 
+  if (proximoCaminho && proximoCaminho.tipo === "perigoso") {
+    hp = Math.round(hp * 1.25);
+    dano = Math.round(dano * 1.25);
+  } else if (proximoCaminho && proximoCaminho.tipo === "atalho") {
+    hp = Math.round(hp * 0.8);
+  }
+
   if (ehRodadaDeBoss(numeroRodada)) {
     hp = hp * 3;
     dano = Math.floor(dano * 1.5);
@@ -159,8 +181,8 @@ function sortear(lista, quantidade) {
   return copia.slice(0, quantidade);
 }
 
-// Simula a rolagem visual de um dado d20 (com Vantagem = 2d20, pega o maior) e retorna o valor
-function rolarD20(rotulo, vantagem = false) {
+// Simula a rolagem visual de um dado d20 (com Vantagem = 2d20 e bônus de atributo) e retorna o total
+function rolarD20(rotulo, vantagem = false, bonus = 0) {
   rolandoDado = true;
   atualizarBotoesDeAcao();
 
@@ -180,37 +202,42 @@ function rolarD20(rotulo, vantagem = false) {
       const d1 = Math.floor(Math.random() * 20) + 1;
       const d2 = vantagem ? Math.floor(Math.random() * 20) + 1 : d1;
       const valor = Math.max(d1, d2);
+      const total = valor + bonus;
+      ultimoDadoNatural = valor;
+
       const detalhe = vantagem ? ` (${d1} e ${d2})` : "";
+      const textoBonus = bonus > 0 ? ` + ${bonus} (${total})` : "";
 
       dadoEl.classList.remove("rolando");
       dadoEl.textContent = valor;
 
       if (valor === 20) {
         dadoEl.classList.add("critico");
-        textoEl.textContent = `${rotulo} tirou 20${detalhe}! CRÍTICO!`;
+        textoEl.textContent = `${rotulo} tirou 20${detalhe}${textoBonus}! CRÍTICO!`;
       } else if (valor >= 16) {
-        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe}! Dano bônus!`;
+        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe}${textoBonus}! Dano bônus!`;
       } else if (valor === 1) {
         dadoEl.classList.add("falha");
-        textoEl.textContent = `${rotulo} tirou 1${detalhe}! Falha crítica!`;
+        textoEl.textContent = `${rotulo} tirou 1${detalhe}${textoBonus}! Falha crítica!`;
       } else {
-        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe} no d20`;
+        textoEl.textContent = `${rotulo} tirou ${valor}${detalhe}${textoBonus}!`;
       }
 
       rolandoDado = false;
-      resolve(valor);
+      resolve(total);
     }, 350);
   });
 }
 
-// Calcula o dano final a partir do d20 (mesma regra para jogador e inimigo):
-// 1 = errou (0), 2-5 = raspão (50%), 6-15 = normal (100%), 16-19 = bônus (150%), 20 = crítico (200%)
-function aplicarDadoNoDano(danoBase, valorDado) {
-  if (valorDado === 1) return { dano: 0, tipo: "Errou" };
+// Calcula o dano final a partir do d20 (1 = errou, 2-5 = raspão, 6-15 = normal, 16-19 = bônus, 20 ou 19 com percepção >= 5 = crítico)
+function aplicarDadoNoDano(danoBase, valorDado, dadoNatural = valorDado) {
+  if (dadoNatural === 1) return { dano: 0, tipo: "Errou" };
+  if (dadoNatural === 20 || (jogador && jogador.atributos && jogador.atributos.percepcao >= 5 && dadoNatural === 19)) {
+    return { dano: danoBase * 2, tipo: "CRÍTICO" };
+  }
   if (valorDado <= 5) return { dano: Math.max(1, Math.floor(danoBase * 0.5)), tipo: "Raspão" };
   if (valorDado <= 15) return { dano: danoBase, tipo: "Acerto" };
-  if (valorDado <= 19) return { dano: Math.round(danoBase * 1.5), tipo: "Dano Bônus" };
-  return { dano: danoBase * 2, tipo: "CRÍTICO" };
+  return { dano: Math.round(danoBase * 1.5), tipo: "Dano Bônus" };
 }
 
 // ===== Tela inicial =====
@@ -230,7 +257,64 @@ function svgIcone(chave) {
   return icones[chave] || "";
 }
 
+const SAVE_KEY = "roguelike_rpg_save_v1";
+const RECORDES_KEY = "roguelike_rpg_recordes_v1";
+
+function salvarProgresso() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ jogador, rodada, proximoCaminho }));
+  } catch (e) {}
+}
+
+function limparSave() {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch (e) {}
+}
+
+function carregarRecordes() {
+  try {
+    const bruto = localStorage.getItem(RECORDES_KEY);
+    if (bruto) {
+      const dados = JSON.parse(bruto);
+      return {
+        maiorRodada: dados.maiorRodada || 1,
+        bossesDerrotados: dados.bossesDerrotados || 0,
+      };
+    }
+  } catch (e) {}
+  return { maiorRodada: 1, bossesDerrotados: 0 };
+}
+
+function registrarRecorde(novaRodada, venceuBoss = false) {
+  const rec = carregarRecordes();
+  if (novaRodada > rec.maiorRodada) rec.maiorRodada = novaRodada;
+  if (venceuBoss) rec.bossesDerrotados += 1;
+  try {
+    localStorage.setItem(RECORDES_KEY, JSON.stringify(rec));
+  } catch (e) {}
+}
+
 function montarTelaInicial() {
+  const rec = carregarRecordes();
+  document.getElementById("recordes-jogo").textContent =
+    `🏆 Recorde: Rodada ${rec.maiorRodada} | 👑 Bosses Derrotados: ${rec.bossesDerrotados}`;
+
+  const btnContinuar = document.getElementById("btn-continuar");
+  let saveValido = null;
+  try {
+    const bruto = localStorage.getItem(SAVE_KEY);
+    if (bruto) saveValido = JSON.parse(bruto);
+  } catch (e) {}
+
+  if (saveValido && saveValido.jogador && saveValido.jogador.classe) {
+    btnContinuar.classList.remove("oculto");
+    btnContinuar.textContent =
+      `▶️ Continuar (${saveValido.jogador.classe.icone} ${saveValido.jogador.classe.nome} — Rodada ${saveValido.rodada})`;
+  } else {
+    btnContinuar.classList.add("oculto");
+  }
+
   const lista = document.getElementById("lista-classes");
   lista.innerHTML = "";
 
@@ -262,18 +346,30 @@ function montarTelaInicial() {
   });
 }
 
+const RELIQUIAS_POOL = [
+  { id: "amuletoVampiro", icone: "🧛", nome: "Presa Vampírica", descricao: "Cura 5 HP ao derrotar um inimigo" },
+  { id: "pedraAmolar",    icone: "🪨", nome: "Pedra de Amolar",  descricao: "+2 de Dano Físico permanente" },
+  { id: "olhoFalcao",     icone: "🦅", nome: "Olho de Falcão",   descricao: "+2 Percepção (mais críticos)" },
+  { id: "tomoAntigo",     icone: "📕", nome: "Tomo Arcano",      descricao: "+2 Inteligência e +10 Mana Máx." },
+  { id: "botasLeves",     icone: "👢", nome: "Botas Élficas",    descricao: "+2 Destreza (melhor esquiva)" },
+  { id: "cintoTita",      icone: "🥋", nome: "Cinto do Titã",    descricao: "+2 Força e +15 HP Máx." },
+];
+
 function escolherClasse(classe) {
+  const manaMax = classe.mana + classe.atributos.inteligencia * 5;
   jogador = {
     classe: classe,
+    atributos: { ...classe.atributos },
     arma: { ...classe.arma },
     armadura: null,
     acessorio: null,
+    reliquias: [],
     mochila: { pocaoVida: 1 }, // começa com 1 Poção de Vida na mochila
     addons: { bonusMultiplicador: 0, reducaoCusto: 0 },
     hp: classe.hp,
     hpMaximo: classe.hp,
-    mana: classe.mana,
-    manaMaximo: classe.mana,
+    mana: manaMax,
+    manaMaximo: manaMax,
     danoBase: classe.danoBase,
     defesa: classe.defesa,
     esquivando: false,
@@ -281,9 +377,15 @@ function escolherClasse(classe) {
     vulneravel: false, // true quando usou Imprudente (inimigo ganha Vantagem)
     focoAtivo: false,  // true quando usou Foco Defensivo (+4 Defesa/Esquiva no turno)
     maldicao: 0,       // turnos restantes de debuff (-2 Dano e -2 Defesa)
+    buffs: { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 },
   };
   rodada = 1;
   iniciarCombate();
+}
+
+function modificadorDano() {
+  const bonusBuff = jogador.buffs && jogador.buffs.forca > 0 ? 3 : 0;
+  return Math.max(jogador.atributos.forca, jogador.atributos.destreza) + bonusBuff;
 }
 
 function custoHabilidade() {
@@ -312,16 +414,18 @@ function textoAddons() {
 
 function danoDoJogador() {
   const bonusAcessorio = jogador.acessorio && jogador.acessorio.dano ? jogador.acessorio.dano : 0;
+  const bonusPedra = jogador.reliquias.some(r => r.id === "pedraAmolar") ? 2 : 0;
   const penalidade = jogador.maldicao > 0 ? 2 : 0;
-  return Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio - penalidade);
+  return Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio + modificadorDano() + bonusPedra - penalidade);
 }
 
 function defesaTotal() {
   const defArmadura = jogador.armadura ? jogador.armadura.defesa : 0;
   const defAcessorio = jogador.acessorio && jogador.acessorio.defesa ? jogador.acessorio.defesa : 0;
   const bonusFoco = jogador.focoAtivo ? 4 : 0;
+  const bonusBuff = jogador.buffs && jogador.buffs.defesa > 0 ? 2 : 0;
   const penalidade = jogador.maldicao > 0 ? 2 : 0;
-  return Math.max(0, jogador.defesa + defArmadura + defAcessorio + bonusFoco - penalidade);
+  return Math.max(0, jogador.defesa + defArmadura + defAcessorio + bonusFoco + bonusBuff - penalidade);
 }
 
 function esquivaBonus() {
@@ -330,14 +434,19 @@ function esquivaBonus() {
   return esqArmadura + esqAcessorio;
 }
 
-// Cada +5% de esquiva reduz em 1 o valor necessário no d20; Foco Defensivo dá +4 (alvo -4)
+// Cada +5% de esquiva e metade da destreza reduzem o alvo no d20; Foco Defensivo dá +4 (mínimo 2)
 function dificuldadeEsquiva() {
   const bonusFoco = (jogador.postura === "foco" || jogador.focoAtivo) ? 4 : 0;
-  return Math.max(2, DIFICULDADE_ESQUIVA - Math.round(esquivaBonus() / 5) - bonusFoco);
+  const bonusDes = Math.floor(jogador.atributos.destreza / 2);
+  return Math.max(2, DIFICULDADE_ESQUIVA - Math.round(esquivaBonus() / 5) - bonusDes - bonusFoco);
 }
 
 function danoRecebido(danoInimigo) {
-  return Math.max(1, danoInimigo - defesaTotal());
+  let dano = Math.max(1, danoInimigo - defesaTotal());
+  if (jogador.buffs && jogador.buffs.pelePedra > 0) {
+    dano = Math.max(1, Math.floor(dano / 2));
+  }
+  return dano;
 }
 
 // Formata um texto curto para armadura ou acessório
@@ -885,6 +994,7 @@ function prepararPosturaDoTurno() {
 }
 
 function iniciarCombate() {
+  salvarProgresso();
   inimigo = criarInimigo(rodada);
   combateAtivo = true;
   rolandoDado = false;
@@ -892,6 +1002,7 @@ function iniciarCombate() {
   jogador.vulneravel = false;
   jogador.focoAtivo = false;
   jogador.maldicao = 0;
+  jogador.buffs = { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 };
   sortearIntencao();
   selecionarPostura("padrao");
   fecharMochila();
@@ -922,6 +1033,8 @@ function atualizarCombate() {
   document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
   document.getElementById("status-jogador").textContent =
     `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}`;
+  document.getElementById("atributos-jogador").textContent =
+    `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
   document.getElementById("hp-jogador").textContent = `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
   document.getElementById("barra-jogador").style.width = (jogador.hp / jogador.hpMaximo) * 100 + "%";
   document.getElementById("mp-jogador").textContent = `Mana: ${jogador.mana} / ${jogador.manaMaximo}`;
@@ -932,6 +1045,9 @@ function atualizarCombate() {
   document.getElementById("armadura-jogador").innerHTML = textoEquipamento(jogador.armadura);
   document.getElementById("acessorio-jogador").innerHTML = textoEquipamento(jogador.acessorio);
   document.getElementById("addons-jogador").innerHTML = textoAddons();
+  document.getElementById("reliquias-jogador").innerHTML = jogador.reliquias.length > 0
+    ? jogador.reliquias.map(r => `${r.icone} ${r.nome}`).join(", ")
+    : `<span class="vazio">Nenhuma</span>`;
 
   // Inimigo + intenção anunciada
   document.getElementById("icone-inimigo").innerHTML = svgIcone(inimigo.boss ? "boss" : "monstro");
@@ -947,19 +1063,24 @@ function atualizarCombate() {
 
 function atualizarBotoesDeAcao() {
   const habilidade = jogador.classe.habilidade;
+  const hab2 = jogador.classe.habilidade2;
   const custo = custoHabilidade();
   const qtdMochila = totalItensMochila();
   const btnHabilidade = document.getElementById("btn-habilidade");
+  const btnHabilidade2 = document.getElementById("btn-habilidade2");
   const btnMochila = document.getElementById("btn-mochila");
   const bloqueado = !combateAtivo || rolandoDado;
 
   btnHabilidade.textContent = `✨ ${habilidade.nome} (${custo} MP)`;
   btnHabilidade.title = habilidade.descricao;
+  btnHabilidade2.textContent = `🔮 ${hab2.nome} (${hab2.custo} MP)`;
+  btnHabilidade2.title = hab2.descricao;
   btnMochila.textContent = `🎒 Mochila (${qtdMochila})`;
 
   document.getElementById("btn-atacar").disabled = bloqueado;
   document.getElementById("btn-esquivar").disabled = bloqueado;
   btnHabilidade.disabled = bloqueado || jogador.mana < custo;
+  btnHabilidade2.disabled = bloqueado || jogador.mana < hab2.custo;
   btnMochila.disabled = bloqueado || qtdMochila <= 0;
   document.querySelectorAll(".btn-postura").forEach(b => { b.disabled = bloqueado; });
 }
@@ -987,11 +1108,15 @@ async function atacar() {
   fecharMochila();
 
   const mod = prepararPosturaDoTurno();
-  const dado = await rolarD20("Você", mod.vantagem);
+  const dado = await rolarD20("Você", mod.vantagem, modificadorDano());
   const danoBase = Math.max(1, Math.round(danoDoJogador() * mod.fatorDano));
-  const resultado = aplicarDadoNoDano(danoBase, dado);
+  let resultado = aplicarDadoNoDano(danoBase, dado, ultimoDadoNatural);
+  if (jogador.buffs.criticoGarantido) {
+    resultado = { dano: danoBase * 2, tipo: "CRÍTICO" };
+    jogador.buffs.criticoGarantido = false;
+  }
 
-  await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, dado === 20);
+  await animarAtaqueJogador(jogador.classe.arma.tipo, resultado.dano, resultado.tipo === "CRÍTICO");
 
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — Você errou o ataque!`);
@@ -1014,9 +1139,13 @@ async function usarHabilidade() {
   jogador.mana -= custo;
   atualizarCombate();
 
-  const dado = await rolarD20(habilidade.nome, mod.vantagem);
+  const dado = await rolarD20(habilidade.nome, mod.vantagem, jogador.atributos.inteligencia);
   const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade() * mod.fatorDano);
-  const resultado = aplicarDadoNoDano(danoBruto, dado);
+  let resultado = aplicarDadoNoDano(danoBruto, dado, ultimoDadoNatural);
+  if (jogador.buffs.criticoGarantido) {
+    resultado = { dano: danoBruto * 2, tipo: "CRÍTICO" };
+    jogador.buffs.criticoGarantido = false;
+  }
 
   let cura = 0;
   if (resultado.dano > 0) {
@@ -1033,7 +1162,7 @@ async function usarHabilidade() {
     "Luz Sagrada":      "luz",
   }[habilidade.nome] || jogador.classe.arma.tipo;
 
-  await animarAtaqueJogador(visualHabilidade, resultado.dano, dado === 20, cura);
+  await animarAtaqueJogador(visualHabilidade, resultado.dano, resultado.tipo === "CRÍTICO", cura);
 
   if (resultado.dano === 0) {
     registrar(`🎲 d20: ${dado} — ${habilidade.nome} falhou!`);
@@ -1046,6 +1175,54 @@ async function usarHabilidade() {
   await turnoDoInimigo();
 }
 
+// Ação 2.5: segunda habilidade tática/suporte da classe
+async function usarHabilidade2() {
+  const hab2 = jogador.classe.habilidade2;
+  if (!combateAtivo || rolandoDado || jogador.mana < hab2.custo) return;
+  fecharMochila();
+
+  jogador.mana -= hab2.custo;
+  let tipoAura = "mana";
+  let textoFlutuante = hab2.nome;
+
+  if (hab2.tipo === "buffForca") {
+    jogador.buffs.forca = hab2.turnos;
+    jogador.buffs.defesa = hab2.turnos;
+    registrar(`🔮 ${hab2.nome}: +3 Força e +2 Defesa por ${hab2.turnos} turnos!`);
+  } else if (hab2.tipo === "garanteCritico") {
+    jogador.buffs.criticoGarantido = true;
+    textoFlutuante = "CRÍTICO PRONTO!";
+    registrar(`🔮 ${hab2.nome}: seu próximo ataque será CRÍTICO garantido!`);
+  } else if (hab2.tipo === "pelePedra") {
+    jogador.buffs.pelePedra = hab2.turnos;
+    textoFlutuante = "PELE DE PEDRA!";
+    registrar(`🔮 ${hab2.nome}: dano recebido reduzido pela metade por ${hab2.turnos} turnos!`);
+  } else if (hab2.tipo === "escudo") {
+    jogador.buffs.escudo += hab2.valor;
+    textoFlutuante = `+${hab2.valor} ESCUDO`;
+    registrar(`🔮 ${hab2.nome}: escudo arcano de ${jogador.buffs.escudo} HP ativo!`);
+  } else if (hab2.tipo === "regen") {
+    jogador.buffs.regen = hab2.turnos;
+    tipoAura = "vida";
+    textoFlutuante = "REGENERAÇÃO!";
+    registrar(`🔮 ${hab2.nome}: cura 12% HP e +3 Mana por ${hab2.turnos} turnos!`);
+  } else if (hab2.tipo === "purificar") {
+    jogador.maldicao = 0;
+    const cura = curarJogador(jogador.hpMaximo * 0.15);
+    jogador.buffs.defesa = 2;
+    tipoAura = "vida";
+    textoFlutuante = cura > 0 ? `+${cura} HP` : "PURIFICADO!";
+    registrar(`🔮 ${hab2.nome}: maldição removida, +${cura} HP e Defesa aumentada por 2 turnos!`);
+  }
+
+  criarAura(tipoAura);
+  mostrarNumeroFlutuante("jogador", textoFlutuante, tipoAura === "vida" ? "cura" : "esquiva");
+  atualizarCombate();
+  await esperar(220);
+
+  await turnoDoInimigo();
+}
+
 // Ação 3: tentar esquivar do próximo ataque do inimigo (postura e equipamentos influenciam)
 async function esquivar() {
   if (!combateAtivo || rolandoDado) return;
@@ -1053,7 +1230,7 @@ async function esquivar() {
 
   const mod = prepararPosturaDoTurno();
   const alvo = dificuldadeEsquiva();
-  const dado = await rolarD20("Esquiva", mod.vantagem);
+  const dado = await rolarD20("Esquiva", mod.vantagem, jogador.atributos.destreza);
   if (dado >= alvo) {
     jogador.esquivando = true;
     registrar(`🎲 d20: ${dado} (precisava ${alvo}+) — 💨 Você se prepara para esquivar!`);
@@ -1186,23 +1363,43 @@ async function turnoDoInimigo() {
         mostrarNumeroFlutuante("jogador", "ERROU!", "errou");
         registrar(`🎲 d20: ${dado} — ${inimigo.nome} usou ${nomeAcao} e errou!`);
       } else {
-        const danoSofrido = danoRecebido(resultado.dano);
+        const danoBruto = danoRecebido(resultado.dano);
+        let danoSofrido = danoBruto;
+        let msgEscudo = "";
+
+        if (jogador.buffs.escudo > 0) {
+          const absorvido = Math.min(jogador.buffs.escudo, danoSofrido);
+          jogador.buffs.escudo -= absorvido;
+          danoSofrido -= absorvido;
+          msgEscudo = ` (🛡️ Escudo absorveu ${absorvido})`;
+        }
+
         jogador.hp = Math.max(0, jogador.hp - danoSofrido);
         animarClasse(avatarJogador, "acerto", 350);
         criarParticulas("jogador", ehPesado ? "#f59e0b" : "#ef4444");
         if (ehPesado) criarOnda("jogador");
-        mostrarNumeroFlutuante("jogador", `-${danoSofrido}`, dado === 20 ? "critico" : "dano");
+        mostrarNumeroFlutuante("jogador", danoSofrido > 0 ? `-${danoSofrido}` : "ABSORVIDO!", danoSofrido > 0 ? (dado === 20 ? "critico" : "dano") : "esquiva");
         if (dado === 20 || inimigo.boss || ehPesado) animarClasse(arena, "sacudir", 320);
-        registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.`);
+        registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.${msgEscudo}`);
       }
     }
   }
 
-  // Fim do turno: limpa flags temporárias, reduz maldição, regenera pouca mana e sorteia próxima intenção
+  // Fim do turno: limpa flags temporárias, processa regen, reduz maldição/buffs, regenera mana e sorteia próxima intenção
   jogador.esquivando = false;
   jogador.vulneravel = false;
   jogador.focoAtivo = false;
   if (jogador.maldicao > 0) jogador.maldicao--;
+
+  if (jogador.buffs.regen > 0) {
+    const curaRegen = curarJogador(jogador.hpMaximo * 0.12);
+    const manaRegen = recuperarMana(3);
+    registrar(`🌿 Regeneração: +${curaRegen} HP e +${manaRegen} Mana.`);
+  }
+  ["forca", "defesa", "pelePedra", "regen"].forEach(chave => {
+    if (jogador.buffs[chave] > 0) jogador.buffs[chave]--;
+  });
+
   recuperarMana(REGEN_MANA_TURNO);
   sortearIntencao();
   atualizarCombate();
@@ -1218,8 +1415,11 @@ function vencer() {
   combateAtivo = false;
   atualizarBotoesDeAcao();
   document.getElementById("avatar-inimigo").classList.add("derrota");
+  registrarRecorde(rodada, inimigo.boss);
 
-  const cura = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
+  const curaBase = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
+  const curaVampiro = jogador.reliquias.some(r => r.id === "amuletoVampiro") ? curarJogador(5) : 0;
+  const cura = curaBase + curaVampiro;
   const manaRec = recuperarMana(REGEN_MANA_TURNO);
 
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
@@ -1228,7 +1428,18 @@ function vencer() {
     texto += ` Nova área liberada: ${obterArea(rodada + 1).nome}!`;
   }
   document.getElementById("texto-vitoria").textContent = texto;
-  montarRecompensas(inimigo.boss);
+
+  // Inimigos comuns têm 35% de chance de não dropar recompensa (a menos que seja Boss ou caminho com bonusDrop)
+  const garanteDrop = inimigo.boss || (proximoCaminho && proximoCaminho.bonusDrop);
+  if (!garanteDrop && Math.random() < 0.35) {
+    document.getElementById("lista-recompensas").innerHTML = "";
+    document.getElementById("titulo-recompensa").textContent = "💀 O inimigo não carregava nenhuma recompensa.";
+    recompensaEscolhida = true;
+    document.getElementById("btn-proxima").disabled = false;
+  } else {
+    montarRecompensas(inimigo.boss);
+  }
+  proximoCaminho = null;
   setTimeout(() => mostrarTela("tela-vitoria"), 600);
 }
 
@@ -1348,7 +1559,21 @@ function gerarAddon(deBoss) {
   };
 }
 
-// Sorteia 3 opções variadas (equipamentos, consumíveis, addons e bônus)
+// Gera uma relíquia passiva que o jogador ainda não possui
+function gerarReliquia() {
+  const disponiveis = RELIQUIAS_POOL.filter(r => !jogador.reliquias.some(j => j.id === r.id));
+  if (disponiveis.length === 0) return null;
+  const rel = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+  return {
+    categoria: "reliquia",
+    reliquia: rel,
+    icone: rel.icone,
+    nome: rel.nome,
+    descricao: rel.descricao,
+  };
+}
+
+// Sorteia 3 opções variadas (equipamentos, consumíveis, addons, relíquias e bônus)
 function montarRecompensas(deBoss) {
   recompensaEscolhida = false;
   document.getElementById("btn-proxima").disabled = true;
@@ -1371,6 +1596,9 @@ function montarRecompensas(deBoss) {
     gerarAddon(deBoss),
     ...extras,
   ];
+  const reliquia = gerarReliquia();
+  if (reliquia) pool.push(reliquia);
+
   const opcoes = sortear(pool, 3);
 
   opcoes.forEach(opcao => {
@@ -1400,7 +1628,7 @@ function montarRecompensas(deBoss) {
   });
 }
 
-// Aplica a recompensa escolhida (equipamento, consumível, addon ou bônus)
+// Aplica a recompensa escolhida (equipamento, consumível, addon, relíquia ou bônus)
 function escolherRecompensa(opcao, card) {
   if (recompensaEscolhida) return;
   recompensaEscolhida = true;
@@ -1424,6 +1652,13 @@ function escolherRecompensa(opcao, card) {
   } else if (opcao.categoria === "addon") {
     if (opcao.tipo === "poder") jogador.addons.bonusMultiplicador += opcao.valor;
     else jogador.addons.reducaoCusto += opcao.valor;
+  } else if (opcao.categoria === "reliquia") {
+    const rel = opcao.reliquia;
+    jogador.reliquias.push(rel);
+    if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
+    else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
+    else if (rel.id === "botasLeves") jogador.atributos.destreza += 2;
+    else if (rel.id === "cintoTita") { jogador.atributos.forca += 2; jogador.hpMaximo += 15; jogador.hp += 15; }
   } else if (opcao.id === "dano") {
     jogador.danoBase += opcao.valor;
   } else if (opcao.id === "cura") {
@@ -1442,6 +1677,8 @@ function perder() {
   combateAtivo = false;
   fecharMochila();
   atualizarBotoesDeAcao();
+  registrarRecorde(rodada, false);
+  limparSave();
   document.getElementById("avatar-jogador").classList.add("derrota");
   document.getElementById("texto-derrota").textContent =
     `Você foi derrotado na Rodada ${rodada} (${obterArea(rodada).nome}).`;
@@ -1451,7 +1688,165 @@ function perder() {
 function proximaRodada() {
   if (!recompensaEscolhida) return;
   document.getElementById("resumo-jogador").textContent = "";
+  abrirTelaJornada();
+}
+
+function atualizarStatusJornada() {
+  document.getElementById("jornada-status").textContent =
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ` +
+    `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
+}
+
+function abrirTelaJornada() {
+  salvarProgresso();
+  acaoAcampamentoUsada = false;
+  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia"].forEach(id => {
+    document.getElementById(id).classList.remove("escolhida", "descartada");
+  });
+  document.getElementById("jornada-area").textContent = `📍 ${obterArea(rodada + 1).nome}`;
+  atualizarStatusJornada();
+  document.getElementById("jornada-resultado").textContent =
+    "Você pode fazer 1 ação no acampamento antes de escolher o caminho.";
+  montarCaminhos();
+  mostrarTela("tela-jornada");
+}
+
+function montarCaminhos() {
+  const lista = document.getElementById("opcoes-caminhos");
+  lista.innerHTML = "";
+
+  const percepcaoAlta = jogador.atributos.percepcao >= 4;
+  const especiais = [
+    {
+      tipo: "perigoso",
+      bonusDrop: true,
+      icone: "🔥",
+      nome: "Trilha Perigosa",
+      descricao: percepcaoAlta
+        ? "Inimigo +25% mais forte, mas 100% de chance de recompensa."
+        : "Pegadas profundas e baús antigos à vista... (Percepção baixa)",
+    },
+    {
+      tipo: "santuario",
+      icone: "✨",
+      nome: "Santuário Oculto",
+      descricao: percepcaoAlta
+        ? "Local seguro sem combate: cura 25% HP e dá 1 Poção."
+        : "Uma luz azulada brilha entre as sombras... (Percepção baixa)",
+    },
+    {
+      tipo: "atalho",
+      icone: "🌑",
+      nome: "Atalho Sombrio",
+      descricao: percepcaoAlta
+        ? "Inimigo com -20% HP, mas 40% de chance de emboscada (-10% HP) ao entrar."
+        : "Passagem estreita e silenciosa... (Percepção baixa)",
+    },
+  ];
+
+  const caminhoEspecial = especiais[Math.floor(Math.random() * especiais.length)];
+  const opcoes = [
+    {
+      tipo: "normal",
+      icone: "🧭",
+      nome: "Trilha Principal",
+      descricao: "Seguir pelo caminho padrão rumo ao próximo combate.",
+    },
+    caminhoEspecial,
+  ];
+
+  opcoes.forEach(caminho => {
+    const card = document.createElement("div");
+    card.className = "card arma";
+    card.tabIndex = 0;
+    card.innerHTML = `
+      <div class="icone">${caminho.icone}</div>
+      <h3>${caminho.nome}</h3>
+      <p class="descricao">${caminho.descricao}</p>
+    `;
+    card.addEventListener("click", () => seguirCaminho(caminho));
+    card.addEventListener("keydown", evento => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        seguirCaminho(caminho);
+      }
+    });
+    lista.appendChild(card);
+  });
+}
+
+function executarAcaoAcampamento(tipo, cardEl) {
+  if (acaoAcampamentoUsada) return;
+  acaoAcampamentoUsada = true;
+
+  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia"].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.add(el === cardEl ? "escolhida" : "descartada");
+  });
+
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const resEl = document.getElementById("jornada-resultado");
+
+  if (tipo === "descansar") {
+    const total = d20 + jogador.atributos.percepcao;
+    if (total >= 10) {
+      const cura = curarJogador(jogador.hpMaximo * 0.40);
+      const manaRec = recuperarMana(jogador.manaMaximo * 0.30);
+      resEl.textContent = `⛺ Descanso seguro (d20: ${d20} + ${jogador.atributos.percepcao} PER = ${total})! +${cura} HP e +${manaRec} Mana.`;
+    } else {
+      const cura = curarJogador(jogador.hpMaximo * 0.15);
+      resEl.textContent = `⚠️ Emboscada no acampamento (d20: ${d20} + ${jogador.atributos.percepcao} PER = ${total})! Você descansou pouco (+${cura} HP).`;
+    }
+  } else if (tipo === "fisico") {
+    const usaForca = jogador.atributos.forca >= jogador.atributos.destreza;
+    const chave = usaForca ? "forca" : "destreza";
+    const nomeAttr = usaForca ? "FOR" : "DES";
+    const bonus = jogador.atributos[chave];
+    const total = d20 + bonus;
+    if (total >= 12) {
+      jogador.atributos[chave] += 1;
+      resEl.textContent = `💪 Treino bem-sucedido (d20: ${d20} + ${bonus} ${nomeAttr} = ${total})! +1 ${nomeAttr} permanente.`;
+    } else {
+      resEl.textContent = `😓 Treino cansativo (d20: ${d20} + ${bonus} ${nomeAttr} = ${total}), mas sem evolução desta vez.`;
+    }
+  } else if (tipo === "magia") {
+    const bonus = jogador.atributos.inteligencia;
+    const total = d20 + bonus;
+    if (total >= 12) {
+      jogador.atributos.inteligencia += 1;
+      jogador.manaMaximo += 5;
+      jogador.mana += 5;
+      resEl.textContent = `📖 Meditação profunda (d20: ${d20} + ${bonus} INT = ${total})! +1 INT e +5 Mana Máx.`;
+    } else {
+      resEl.textContent = `🌫️ Mente dispersa (d20: ${d20} + ${bonus} INT = ${total}), sem avanço desta vez.`;
+    }
+  }
+
+  atualizarStatusJornada();
+}
+
+function seguirCaminho(caminho) {
   rodada++;
+
+  if (caminho.tipo === "santuario") {
+    curarJogador(jogador.hpMaximo * 0.25);
+    jogador.mochila.pocaoVida = (jogador.mochila.pocaoVida || 0) + 1;
+    abrirTelaJornada();
+    document.getElementById("jornada-resultado").textContent =
+      "✨ Você descansou no Santuário (+HP e +1 Poção de Vida) e avançou 1 etapa!";
+    return;
+  }
+
+  if (caminho.tipo === "atalho" && Math.random() < 0.40) {
+    const danoEmboscada = Math.round(jogador.hpMaximo * 0.10);
+    jogador.hp = Math.max(1, jogador.hp - danoEmboscada);
+    proximoCaminho = caminho;
+    iniciarCombate();
+    registrar("⚠️ Você sofreu uma emboscada no atalho!");
+    return;
+  }
+
+  proximoCaminho = caminho;
   iniciarCombate();
 }
 
@@ -1468,9 +1863,36 @@ document.querySelectorAll(".btn-postura").forEach(btn => {
 });
 document.getElementById("btn-atacar").addEventListener("click", atacar);
 document.getElementById("btn-habilidade").addEventListener("click", usarHabilidade);
+document.getElementById("btn-habilidade2").addEventListener("click", usarHabilidade2);
 document.getElementById("btn-esquivar").addEventListener("click", esquivar);
 document.getElementById("btn-mochila").addEventListener("click", toggleMochila);
 document.getElementById("btn-proxima").addEventListener("click", proximaRodada);
 document.getElementById("btn-reiniciar").addEventListener("click", reiniciar);
+document.getElementById("btn-continuar").addEventListener("click", () => {
+  try {
+    const dados = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!dados || !dados.jogador) return;
+    jogador = dados.jogador;
+    rodada = dados.rodada || 1;
+    proximoCaminho = dados.proximoCaminho || null;
+    if (rodada > 1) abrirTelaJornada();
+    else iniciarCombate();
+  } catch (e) {}
+});
+
+[
+  ["btn-descansar", "descansar"],
+  ["btn-treinar-fisico", "fisico"],
+  ["btn-treinar-magia", "magia"],
+].forEach(([id, tipo]) => {
+  const el = document.getElementById(id);
+  el.addEventListener("click", () => executarAcaoAcampamento(tipo, el));
+  el.addEventListener("keydown", evento => {
+    if (evento.key === "Enter" || evento.key === " ") {
+      evento.preventDefault();
+      executarAcaoAcampamento(tipo, el);
+    }
+  });
+});
 
 montarTelaInicial();

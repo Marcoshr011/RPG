@@ -17,6 +17,8 @@
     <section id="tela-inicial" class="tela ativa">
       <h1>Roguelike RPG</h1>
       <p class="subtitulo">Escolha sua classe para entrar na masmorra:</p>
+      <p id="recordes-jogo" class="status-texto"></p>
+      <button id="btn-continuar" class="oculto" style="margin-bottom: 16px;">▶️ Continuar Aventura Salva</button>
       <div id="lista-classes" class="armas"></div>
     </section>
 
@@ -40,6 +42,7 @@
         <div class="card">
           <h3 id="classe-jogador">Você</h3>
           <p id="status-jogador" class="status-texto"></p>
+          <p id="atributos-jogador" class="status-texto"></p>
           <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
           <p id="hp-jogador"></p>
           <div class="barra"><div id="barra-mana" class="vida mana"></div></div>
@@ -51,6 +54,7 @@
             <li><strong>Armadura:</strong> <span id="armadura-jogador"></span></li>
             <li><strong>Acessório:</strong> <span id="acessorio-jogador"></span></li>
             <li><strong>Addons:</strong> <span id="addons-jogador"></span></li>
+            <li><strong>Relíquias:</strong> <span id="reliquias-jogador"></span></li>
           </ul>
         </div>
 
@@ -82,6 +86,7 @@
       <div class="acoes">
         <button id="btn-atacar">⚔️ Atacar</button>
         <button id="btn-habilidade">✨ Habilidade</button>
+        <button id="btn-habilidade2">🔮 Tática</button>
         <button id="btn-esquivar">💨 Esquivar</button>
         <button id="btn-mochila">🎒 Mochila (0)</button>
       </div>
@@ -102,7 +107,37 @@
       <h3 id="titulo-recompensa" class="titulo-recompensa"></h3>
       <div id="lista-recompensas" class="armas"></div>
       <p id="resumo-jogador" class="status-texto"></p>
-      <button id="btn-proxima">Próxima Rodada</button>
+      <button id="btn-proxima">Continuar Jornada</button>
+    </section>
+
+    <!-- Tela 3.5: jornada, acampamento e encruzilhada -->
+    <section id="tela-jornada" class="tela">
+      <p id="jornada-area" class="area"></p>
+      <h2>Encruzilhada da Jornada</h2>
+      <p id="jornada-status" class="status-texto"></p>
+      <p id="jornada-resultado" class="postura-info">Escolha uma atividade de acampamento ou siga pelo caminho:</p>
+
+      <h3 class="titulo-recompensa">Acampamento (1 ação por parada)</h3>
+      <div id="opcoes-acampamento" class="armas">
+        <div class="card arma" id="btn-descansar" tabindex="0">
+          <div class="icone">⛺</div>
+          <h3>Descansar</h3>
+          <p class="descricao">Recupera 40% HP e 30% Mana (Teste de Percepção contra emboscada)</p>
+        </div>
+        <div class="card arma" id="btn-treinar-fisico" tabindex="0">
+          <div class="icone">💪</div>
+          <h3>Treinar Físico</h3>
+          <p class="descricao">Teste d20 + FOR/DES (12+) para ganhar +1 permanente</p>
+        </div>
+        <div class="card arma" id="btn-treinar-magia" tabindex="0">
+          <div class="icone">📖</div>
+          <h3>Meditar Magia</h3>
+          <p class="descricao">Teste d20 + INT (12+) para ganhar +1 INT e +5 Mana Máx.</p>
+        </div>
+      </div>
+
+      <h3 class="titulo-recompensa">Escolha o Próximo Caminho</h3>
+      <div id="opcoes-caminhos" class="armas"></div>
     </section>
 
     <!-- Tela 4: derrota -->
@@ -114,6 +149,6 @@
 
   </main>
 
-  <script src="game.js?v=16"></script>
+  <script src="game.js?v=20"></script>
 </body>
 </html>
