@@ -16,9 +16,15 @@
 }
 
 body {
-  background: radial-gradient(circle at top, #241b14 0%, #0d0b09 75%);
+  background:
+    radial-gradient(ellipse at top, rgba(64, 42, 24, 0.45) 0%, transparent 55%),
+    radial-gradient(circle at center, transparent 48%, rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(180deg, #17120e 0%, #0b0908 100%);
+  background-color: #0b0908;
   color: var(--pergaminho);
   font-family: "Lato", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   display: flex;
   justify-content: center;
@@ -67,6 +73,18 @@ p {
 
 .tela.ativa {
   display: block;
+  animation: entrarTela 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes entrarTela {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ===== Botões ===== */
@@ -118,15 +136,20 @@ button:disabled {
 }
 
 .card {
-  background: linear-gradient(180deg, #1f1914 0%, #14100d 100%);
-  border: 1px solid var(--ouro-suave);
-  border-radius: 10px;
+  background: rgba(22, 18, 15, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(138, 109, 59, 0.55);
+  border-top-color: rgba(240, 208, 120, 0.55);
+  border-radius: 12px;
   padding: 16px;
   flex: 1;
   min-width: 180px;
   box-shadow:
-    inset 0 0 18px rgba(0, 0, 0, 0.7),
-    0 8px 20px rgba(0, 0, 0, 0.65);
+    inset 0 1px 0 rgba(255, 232, 179, 0.08),
+    inset 0 0 18px rgba(0, 0, 0, 0.65),
+    0 12px 28px rgba(0, 0, 0, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.5);
   position: relative;
 }
 
@@ -139,18 +162,24 @@ button:disabled {
 .arma {
   cursor: pointer;
   min-width: 0;
-  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 @media (hover: hover) {
   .arma:hover {
     border-color: var(--ouro);
+    background: radial-gradient(circle at top, rgba(212, 175, 55, 0.14) 0%, rgba(22, 18, 15, 0.9) 75%);
     transform: translateY(-4px);
     box-shadow:
-      inset 0 0 14px rgba(212, 175, 55, 0.12),
-      0 10px 24px rgba(0, 0, 0, 0.8),
-      0 0 12px rgba(212, 175, 55, 0.25);
+      inset 0 1px 0 rgba(255, 232, 179, 0.2),
+      inset 0 0 16px rgba(212, 175, 55, 0.14),
+      0 14px 28px rgba(0, 0, 0, 0.82),
+      0 0 14px rgba(212, 175, 55, 0.28);
   }
+}
+
+.arma:active {
+  transform: translateY(-1px) scale(0.985);
 }
 
 .arma:focus-visible {
@@ -212,30 +241,45 @@ button:disabled {
 
 /* ===== Barras de Vida (Carmesim) e Mana (Arcano) ===== */
 .barra {
-  background: #0a0807;
-  border: 1px solid #3d3122;
-  height: 15px;
-  border-radius: 8px;
+  position: relative;
+  background: rgba(8, 6, 5, 0.92);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  height: 18px;
+  border-radius: 999px;
   overflow: hidden;
   margin: 8px 0;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
 .vida {
-  height: 100%;
-  transition: width 0.3s ease;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.28);
+  transition: width 0.25s ease;
+}
+
+.vida.rastro {
+  background: #fde047;
+  box-shadow: none;
+  transition: width 0.75s ease 0.15s;
+  z-index: 1;
 }
 
 .vida.jogador {
   background: linear-gradient(90deg, #7f1d1d 0%, #dc2626 60%, #ef4444 100%);
+  z-index: 2;
 }
 
 .vida.inimigo {
   background: linear-gradient(90deg, #6b1426 0%, #b91c1c 100%);
+  z-index: 2;
 }
 
 .vida.mana {
   background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 60%, #38bdf8 100%);
+  z-index: 2;
 }
 
 /* ===== Slots de Equipamento e Addons ===== */
@@ -300,17 +344,21 @@ button:disabled {
   justify-content: center;
   gap: 14px;
   margin-top: 16px;
-  padding: 8px 14px;
-  background: rgba(20, 16, 13, 0.85);
-  border: 1px solid #3a2e20;
-  border-radius: 10px;
+  padding: 10px 16px;
+  background: linear-gradient(90deg, rgba(20, 16, 13, 0.92), rgba(34, 26, 19, 0.92), rgba(20, 16, 13, 0.92));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 179, 0.08),
+    0 6px 16px rgba(0, 0, 0, 0.6);
 }
 
 .dado-d20 {
   width: 54px;
   height: 58px;
   clip-path: polygon(50% 0%, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
-  background: linear-gradient(145deg, #2d241b 0%, #120e0a 100%);
+  background: linear-gradient(135deg, #3d2e1e 0%, #1c150e 50%, #0d0a07 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(240, 208, 120, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -319,25 +367,25 @@ button:disabled {
   font-weight: 700;
   color: var(--ouro);
   flex-shrink: 0;
-  filter: drop-shadow(0 0 4px rgba(212, 175, 55, 0.5));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 5px rgba(212, 175, 55, 0.45));
 }
 
 .dado-d20.rolando {
   animation: girarD20 0.25s linear infinite;
-  background: linear-gradient(145deg, #4b3922 0%, #1d160f 100%);
-  filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.85));
+  background: linear-gradient(135deg, #5c4527 0%, #2b2015 50%, #140f0a 100%);
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.9));
 }
 
 .dado-d20.critico {
-  background: linear-gradient(145deg, #8a641b 0%, #3d2a08 100%);
+  background: linear-gradient(135deg, #a67a22 0%, #5c3f0c 50%, #291b04 100%);
   color: #fff3b0;
-  filter: drop-shadow(0 0 12px rgba(255, 213, 79, 0.95));
+  filter: drop-shadow(0 0 14px rgba(255, 213, 79, 0.95));
 }
 
 .dado-d20.falha {
-  background: linear-gradient(145deg, #691414 0%, #2b0808 100%);
+  background: linear-gradient(135deg, #851a1a 0%, #450d0d 50%, #1f0505 100%);
   color: #fecaca;
-  filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.9));
+  filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.9));
 }
 
 @keyframes girarD20 {
@@ -358,6 +406,44 @@ button:disabled {
 .acoes button {
   margin-top: 0;
   padding: 11px 16px;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+#btn-atacar:not(:disabled) {
+  border-bottom: 2px solid #ef4444;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 200, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(239, 68, 68, 0.25);
+}
+
+#btn-habilidade:not(:disabled),
+#btn-habilidade2:not(:disabled) {
+  border-bottom: 2px solid #38bdf8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+#btn-esquivar:not(:disabled) {
+  border-bottom: 2px solid #34d399;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(52, 211, 153, 0.28);
+}
+
+#btn-mochila:not(:disabled) {
+  border-bottom: 2px solid #fbbf24;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 0 10px rgba(251, 191, 36, 0.28);
 }
 
 .oculto {

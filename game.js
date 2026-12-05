@@ -1142,8 +1142,10 @@ function atualizarCombate() {
     `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}${textoVeneno}`;
   document.getElementById("atributos-jogador").textContent =
     `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
+  const hpJogadorPct = (jogador.hp / jogador.hpMaximo) * 100 + "%";
   document.getElementById("hp-jogador").textContent = `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
-  document.getElementById("barra-jogador").style.width = (jogador.hp / jogador.hpMaximo) * 100 + "%";
+  document.getElementById("barra-jogador").style.width = hpJogadorPct;
+  document.getElementById("barra-jogador-rastro").style.width = hpJogadorPct;
   document.getElementById("mp-jogador").textContent = `Mana: ${jogador.mana} / ${jogador.manaMaximo}`;
   document.getElementById("barra-mana").style.width = (jogador.mana / jogador.manaMaximo) * 100 + "%";
 
@@ -1157,11 +1159,13 @@ function atualizarCombate() {
     : `<span class="vazio">Nenhuma</span>`;
 
   // Inimigo + intenção anunciada
+  const hpInimigoPct = (inimigo.hp / inimigo.hpMaximo) * 100 + "%";
   document.getElementById("icone-inimigo").innerHTML = svgIcone(inimigo.boss ? "boss" : "monstro");
   document.getElementById("nome-inimigo").textContent = inimigo.nome;
   document.getElementById("dano-inimigo").textContent = `⚔️ Dano ${inimigo.dano} | 🛡️ Def ${inimigo.defesa || 0}`;
   document.getElementById("hp-inimigo").textContent = `HP: ${inimigo.hp} / ${inimigo.hpMaximo}`;
-  document.getElementById("barra-inimigo").style.width = (inimigo.hp / inimigo.hpMaximo) * 100 + "%";
+  document.getElementById("barra-inimigo").style.width = hpInimigoPct;
+  document.getElementById("barra-inimigo-rastro").style.width = hpInimigoPct;
   atualizarIntencaoInimigo();
 
   atualizarArena();

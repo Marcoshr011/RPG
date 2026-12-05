@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
   <main id="game">
@@ -43,7 +43,7 @@
           <h3 id="classe-jogador">Você</h3>
           <p id="status-jogador" class="status-texto"></p>
           <p id="atributos-jogador" class="status-texto"></p>
-          <div class="barra"><div id="barra-jogador" class="vida jogador"></div></div>
+          <div class="barra"><div id="barra-jogador-rastro" class="vida rastro"></div><div id="barra-jogador" class="vida jogador"></div></div>
           <p id="hp-jogador"></p>
           <div class="barra"><div id="barra-mana" class="vida mana"></div></div>
           <p id="mp-jogador"></p>
@@ -63,7 +63,7 @@
           <div id="icone-inimigo" class="icone-monstro"></div>
           <h3 id="nome-inimigo">Inimigo</h3>
           <p id="dano-inimigo"></p>
-          <div class="barra"><div id="barra-inimigo" class="vida inimigo"></div></div>
+          <div class="barra"><div id="barra-inimigo-rastro" class="vida rastro"></div><div id="barra-inimigo" class="vida inimigo"></div></div>
           <p id="hp-inimigo"></p>
         </div>
       </div>
@@ -151,6 +151,6 @@
 
   </main>
 
-  <script src="game.js?v=24"></script>
+  <script src="game.js?v=25"></script>
 </body>
 </html>
