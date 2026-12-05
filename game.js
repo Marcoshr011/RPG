@@ -72,11 +72,16 @@ const ACESSORIOS_MODELOS = [
 ];
 
 const CONSUMIVEIS = {
-  pocaoVida:      { id: "pocaoVida",      nome: "Poção de Vida",      icone: "🧪", tipo: "curaHp",   valor: 0.45, descricao: "Restaura 45% da vida" },
-  pocaoMana:      { id: "pocaoMana",      nome: "Poção de Mana",      icone: "💧", tipo: "curaMana", valor: 0.50, descricao: "Restaura 50% da mana" },
-  pergaminhoFogo: { id: "pergaminhoFogo", nome: "Pergaminho de Fogo", icone: "📜", tipo: "dano",     fator: 2.2,  descricao: "Dano alto de fogo sem gastar mana" },
-  pergaminhoGelo: { id: "pergaminhoGelo", nome: "Pergaminho de Gelo", icone: "❄️", tipo: "dano",     fator: 2.3,  descricao: "Dano alto de gelo sem gastar mana" },
-  pergaminhoRaio: { id: "pergaminhoRaio", nome: "Pergaminho de Raio", icone: "⚡", tipo: "dano",     fator: 2.4,  descricao: "Dano alto de raio sem gastar mana" },
+  pocaoVida:       { id: "pocaoVida",       nome: "Poção de Vida",      icone: "🧪", tipo: "curaHp",           valor: 0.45, descricao: "Restaura 45% da vida" },
+  pocaoMana:       { id: "pocaoMana",       nome: "Poção de Mana",      icone: "💧", tipo: "curaMana",         valor: 0.50, descricao: "Restaura 50% da mana" },
+  pergaminhoFogo:  { id: "pergaminhoFogo",  nome: "Pergaminho de Fogo", icone: "📜", tipo: "dano",             fator: 2.2,  descricao: "Dano alto de fogo sem gastar mana" },
+  pergaminhoGelo:  { id: "pergaminhoGelo",  nome: "Pergaminho de Gelo", icone: "❄️", tipo: "dano",             fator: 2.3,  descricao: "Dano alto de gelo sem gastar mana" },
+  pergaminhoRaio:  { id: "pergaminhoRaio",  nome: "Pergaminho de Raio", icone: "⚡", tipo: "dano",             fator: 2.4,  descricao: "Dano alto de raio sem gastar mana" },
+  elixirSupremo:   { id: "elixirSupremo",   nome: "Elixir Supremo",     icone: "⚗️", tipo: "curaTotal",        valor: 0.35, descricao: "Restaura 35% de HP e 35% de Mana" },
+  bombaFumaca:     { id: "bombaFumaca",     nome: "Bomba de Fumaça",    icone: "💨", tipo: "esquivaGarantida",              descricao: "Garante esquiva contra o próximo ataque inimigo (não gasta o turno)" },
+  pedraAfiar:      { id: "pedraAfiar",      nome: "Óleo de Lâmina",     icone: "🛢️", tipo: "buffDano",                      descricao: "Aumenta o próximo ataque em +60% de dano (não gasta o turno)" },
+  antidoto:        { id: "antidoto",        nome: "Tônico Purificador", icone: "🌿", tipo: "purificar",                     descricao: "Remove maldições/venenos e cura 20% HP" },
+  pergaminhoDreno: { id: "pergaminhoDreno", nome: "Pergaminho Sombrio", icone: "🧛", tipo: "dreno",            fator: 2.0,  descricao: "Causa dano sombrio e cura 50% do dano causado" },
 };
 
 const RODADAS_POR_AREA = 10;    // Boss a cada 10 rodadas
@@ -94,6 +99,7 @@ let recompensaEscolhida = false;
 let ultimoDadoNatural = 0;
 let acaoAcampamentoUsada = false;
 let proximoCaminho = null;
+let veioDeBoss = false;
 
 // ===== Funções auxiliares =====
 
@@ -141,19 +147,19 @@ function aplicarVisualDaArea(area) {
 
 function criarInimigo(numeroRodada) {
   const area = obterArea(numeroRodada);
-  let hp = 28 + (numeroRodada - 1) * 6;
-  let dano = 7 + Math.floor((numeroRodada - 1) * 1.4);
+  let hp = 42 + (numeroRodada - 1) * 9;
+  let dano = 9 + Math.floor((numeroRodada - 1) * 1.9);
 
   if (proximoCaminho && proximoCaminho.tipo === "perigoso") {
-    hp = Math.round(hp * 1.25);
-    dano = Math.round(dano * 1.25);
+    hp = Math.round(hp * 1.3);
+    dano = Math.round(dano * 1.3);
   } else if (proximoCaminho && proximoCaminho.tipo === "atalho") {
-    hp = Math.round(hp * 0.8);
+    hp = Math.round(hp * 0.85);
   }
 
   if (ehRodadaDeBoss(numeroRodada)) {
-    hp = hp * 3;
-    dano = Math.floor(dano * 1.5);
+    hp = hp * 4;
+    dano = Math.floor(dano * 1.6);
     return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, boss: true, defendendo: false };
   }
 
@@ -201,7 +207,14 @@ function rolarD20(rotulo, vantagem = false, bonus = 0) {
       clearInterval(intervalo);
       const d1 = Math.floor(Math.random() * 20) + 1;
       const d2 = vantagem ? Math.floor(Math.random() * 20) + 1 : d1;
-      const valor = Math.max(d1, d2);
+      let valor = Math.max(d1, d2);
+      let usouDadoViciado = false;
+
+      if (valor === 1 && jogador && jogador.reliquias && jogador.reliquias.some(r => r.id === "dadoViciado")) {
+        valor = 6;
+        usouDadoViciado = true;
+      }
+
       const total = valor + bonus;
       ultimoDadoNatural = valor;
 
@@ -211,7 +224,9 @@ function rolarD20(rotulo, vantagem = false, bonus = 0) {
       dadoEl.classList.remove("rolando");
       dadoEl.textContent = valor;
 
-      if (valor === 20) {
+      if (usouDadoViciado) {
+        textoEl.textContent = `🎲 Dado Carregado evitou a falha crítica (6${textoBonus})!`;
+      } else if (valor === 20) {
         dadoEl.classList.add("critico");
         textoEl.textContent = `${rotulo} tirou 20${detalhe}${textoBonus}! CRÍTICO!`;
       } else if (valor >= 16) {
@@ -347,12 +362,16 @@ function montarTelaInicial() {
 }
 
 const RELIQUIAS_POOL = [
-  { id: "amuletoVampiro", icone: "🧛", nome: "Presa Vampírica", descricao: "Cura 5 HP ao derrotar um inimigo" },
-  { id: "pedraAmolar",    icone: "🪨", nome: "Pedra de Amolar",  descricao: "+2 de Dano Físico permanente" },
-  { id: "olhoFalcao",     icone: "🦅", nome: "Olho de Falcão",   descricao: "+2 Percepção (mais críticos)" },
-  { id: "tomoAntigo",     icone: "📕", nome: "Tomo Arcano",      descricao: "+2 Inteligência e +10 Mana Máx." },
-  { id: "botasLeves",     icone: "👢", nome: "Botas Élficas",    descricao: "+2 Destreza (melhor esquiva)" },
-  { id: "cintoTita",      icone: "🥋", nome: "Cinto do Titã",    descricao: "+2 Força e +15 HP Máx." },
+  { id: "amuletoVampiro", icone: "🧛", nome: "Presa Vampírica",    descricao: "Cura 5 HP ao derrotar um inimigo" },
+  { id: "pedraAmolar",    icone: "🪨", nome: "Pedra de Amolar",     descricao: "+2 de Dano Físico permanente" },
+  { id: "olhoFalcao",     icone: "🦅", nome: "Olho de Falcão",      descricao: "+2 Percepção (mais críticos)" },
+  { id: "tomoAntigo",     icone: "📕", nome: "Tomo Arcano",         descricao: "+2 Inteligência e +10 Mana Máx." },
+  { id: "botasLeves",     icone: "👢", nome: "Botas Élficas",       descricao: "+2 Destreza (melhor esquiva)" },
+  { id: "cintoTita",      icone: "🥋", nome: "Cinto do Titã",       descricao: "+2 Força e +15 HP Máx." },
+  { id: "dadoViciado",    icone: "🎲", nome: "Dado Carregado",      descricao: "Falhas críticas (1 natural no d20) viram 6" },
+  { id: "caliceArcano",   icone: "🏆", nome: "Cálice Arcano",       descricao: "Recupera +6 Mana ao derrotar um inimigo" },
+  { id: "escudoEspinhos", icone: "🌵", nome: "Broquel de Espinhos", descricao: "Devolve 4 de dano ao inimigo sempre que você esquivar ou bloquear" },
+  { id: "coroaGanancia",  icone: "👑", nome: "Moeda da Fortuna",    descricao: "Aumenta bastante a chance de inimigos deixarem recompensas" },
 ];
 
 function escolherClasse(classe) {
@@ -373,10 +392,12 @@ function escolherClasse(classe) {
     danoBase: classe.danoBase,
     defesa: classe.defesa,
     esquivando: false,
+    oleoAtivo: false,
     postura: "padrao",
     vulneravel: false, // true quando usou Imprudente (inimigo ganha Vantagem)
     focoAtivo: false,  // true quando usou Foco Defensivo (+4 Defesa/Esquiva no turno)
     maldicao: 0,       // turnos restantes de debuff (-2 Dano e -2 Defesa)
+    veneno: 0,         // turnos restantes de veneno/sangramento
     buffs: { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 },
   };
   rodada = 1;
@@ -416,7 +437,9 @@ function danoDoJogador() {
   const bonusAcessorio = jogador.acessorio && jogador.acessorio.dano ? jogador.acessorio.dano : 0;
   const bonusPedra = jogador.reliquias.some(r => r.id === "pedraAmolar") ? 2 : 0;
   const penalidade = jogador.maldicao > 0 ? 2 : 0;
-  return Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio + modificadorDano() + bonusPedra - penalidade);
+  let dano = Math.max(1, jogador.danoBase + jogador.arma.bonus + bonusAcessorio + modificadorDano() + bonusPedra - penalidade);
+  if (jogador.oleoAtivo) dano = Math.round(dano * 1.6);
+  return dano;
 }
 
 function defesaTotal() {
@@ -913,24 +936,26 @@ function fecharMochila() {
   document.getElementById("painel-mochila").classList.add("oculto");
 }
 
-// Retorna os pesos de ação conforme o arquétipo do inimigo
+// Retorna os pesos de ação conforme o arquétipo do inimigo ou Boss
 function pesosDoInimigo(nome) {
-  if (nome.includes("Lich") || nome.includes("Vampiro")) {
-    return { normal: 30, pesado: 20, defesa: 15, maldicao: 35 }; // Conjurador
-  }
-  if (nome.includes("Esqueleto") || nome.includes("Cavaleiro")) {
-    return { normal: 40, pesado: 20, defesa: 35, maldicao: 5 };  // Defensivo
-  }
-  return { normal: 50, pesado: 35, defesa: 10, maldicao: 5 };    // Agressivo
+  if (nome.includes("Rei Goblin"))      return { normal: 25, pesado: 25, veloz: 25, bossEspecial: 25 };
+  if (nome.includes("Aranha"))          return { normal: 25, veneno: 35, veloz: 15, bossEspecial: 25 };
+  if (nome.includes("Lich"))            return { normal: 20, maldicao: 25, perfurante: 25, bossEspecial: 30 };
+  if (nome.includes("Vampiro"))         return { normal: 25, veloz: 25, maldicao: 20, bossEspecial: 30 };
+  if (nome.includes("Senhor do Abismo")) return { pesado: 25, perfurante: 25, maldicao: 20, bossEspecial: 30 };
+  if (nome.includes("Morcego") || nome.includes("Goblin")) return { normal: 40, veloz: 30, pesado: 20, veneno: 10 };
+  if (nome.includes("Esqueleto") || nome.includes("Cavaleiro")) return { normal: 35, perfurante: 30, defesa: 25, pesado: 10 };
+  return { normal: 30, pesado: 30, perfurante: 25, maldicao: 15 };
 }
 
-// Sorteia a próxima ação com pesos por arquétipo, sem repetir Golpe Pesado ou Defesa seguidos, e atualiza a tela
+// Sorteia a próxima ação com pesos por arquétipo, sem repetir Golpe Pesado, Defesa ou Especial seguidos
 function sortearIntencao() {
   const anterior = inimigo.intencao;
   const pesos = pesosDoInimigo(inimigo.nome);
 
   if (anterior === "pesado") pesos.pesado = 0;
   if (anterior === "defesa") pesos.defesa = 0;
+  if (anterior === "bossEspecial") pesos.bossEspecial = 0;
 
   const total = Object.values(pesos).reduce((soma, p) => soma + p, 0);
   let alvo = Math.random() * total;
@@ -950,12 +975,17 @@ function sortearIntencao() {
 function atualizarIntencaoInimigo() {
   const el = document.getElementById("intencao-inimigo");
   const textos = {
-    normal:   `⚔️ Vai atacar (~${inimigo.dano} dano)`,
-    pesado:   `💥 Carregando Golpe Pesado (~${Math.round(inimigo.dano * 1.5)} dano)`,
-    defesa:   `🛡️ Vai assumir Postura Defensiva`,
-    maldicao: `☠️ Vai lançar Maldição (Debuff)`,
+    normal:       `⚔️ Vai atacar (~${inimigo.dano} dano)`,
+    pesado:       `💥 Carregando Golpe Pesado (~${Math.round(inimigo.dano * 1.5)} dano)`,
+    defesa:       `🛡️ Vai assumir Postura Defensiva`,
+    maldicao:     `☠️ Vai lançar Maldição (Debuff)`,
+    perfurante:   `🗡️ Ataque Perfurante (~${inimigo.dano} dano, ignora 50% Defesa)`,
+    veloz:        `⚡ Ataque Veloz (~${Math.round(inimigo.dano * 0.85)} dano, difícil de esquivar)`,
+    veneno:       `🧪 Picada Tóxica (~${Math.round(inimigo.dano * 0.8)} dano + Veneno 2 turnos)`,
+    bossEspecial: `👑 Golpe Especial do Boss (~${Math.round(inimigo.dano * 1.35)} dano + Efeito)`,
   };
-  el.className = `intencao ${inimigo.intencao}`;
+  const classeCss = inimigo.intencao === "bossEspecial" ? "pesado" : inimigo.intencao;
+  el.className = `intencao ${classeCss}`;
   el.textContent = textos[inimigo.intencao];
 }
 
@@ -999,9 +1029,11 @@ function iniciarCombate() {
   combateAtivo = true;
   rolandoDado = false;
   jogador.esquivando = false;
+  jogador.oleoAtivo = false;
   jogador.vulneravel = false;
   jogador.focoAtivo = false;
   jogador.maldicao = 0;
+  jogador.veneno = 0;
   jogador.buffs = { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 };
   sortearIntencao();
   selecionarPostura("padrao");
@@ -1030,9 +1062,10 @@ function atualizarCombate() {
   const arma = jogador.arma;
   const extraEsq = esquivaBonus() > 0 ? ` | 💨 +${esquivaBonus()}% Esq` : "";
   const textoMaldicao = jogador.maldicao > 0 ? ` | ☠️ Amaldiçoado (${jogador.maldicao})` : "";
+  const textoVeneno = jogador.veneno > 0 ? ` | 🧪 Veneno (${jogador.veneno})` : "";
   document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
   document.getElementById("status-jogador").textContent =
-    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}`;
+    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}${textoVeneno}`;
   document.getElementById("atributos-jogador").textContent =
     `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
   document.getElementById("hp-jogador").textContent = `HP: ${jogador.hp} / ${jogador.hpMaximo}`;
@@ -1110,6 +1143,7 @@ async function atacar() {
   const mod = prepararPosturaDoTurno();
   const dado = await rolarD20("Você", mod.vantagem, modificadorDano());
   const danoBase = Math.max(1, Math.round(danoDoJogador() * mod.fatorDano));
+  jogador.oleoAtivo = false;
   let resultado = aplicarDadoNoDano(danoBase, dado, ultimoDadoNatural);
   if (jogador.buffs.criticoGarantido) {
     resultado = { dano: danoBase * 2, tipo: "CRÍTICO" };
@@ -1141,6 +1175,7 @@ async function usarHabilidade() {
 
   const dado = await rolarD20(habilidade.nome, mod.vantagem, jogador.atributos.inteligencia);
   const danoBruto = Math.round(danoDoJogador() * multiplicadorHabilidade() * mod.fatorDano);
+  jogador.oleoAtivo = false;
   let resultado = aplicarDadoNoDano(danoBruto, dado, ultimoDadoNatural);
   if (jogador.buffs.criticoGarantido) {
     resultado = { dano: danoBruto * 2, tipo: "CRÍTICO" };
@@ -1293,14 +1328,62 @@ async function usarItem(id) {
     mostrarNumeroFlutuante("jogador", `+${rec} MP`, "esquiva");
     registrar(`${item.icone} Você usou ${item.nome} e recuperou ${rec} Mana!`);
     atualizarCombate();
+  } else if (item.tipo === "curaTotal") {
+    const cura = curarJogador(jogador.hpMaximo * item.valor);
+    const rec = recuperarMana(jogador.manaMaximo * item.valor);
+    criarAura("vida");
+    mostrarNumeroFlutuante("jogador", `+${cura} HP / +${rec} MP`, "cura");
+    registrar(`${item.icone} Você usou ${item.nome} e recuperou ${cura} HP e ${rec} Mana!`);
+    atualizarCombate();
+  } else if (item.tipo === "esquivaGarantida") {
+    jogador.esquivando = true;
+    criarAura("mana");
+    mostrarNumeroFlutuante("jogador", "💨 FURTIVO!", "esquiva");
+    registrar(`${item.icone} Você usou ${item.nome}: esquiva garantida no próximo ataque (ação rápida)!`);
+    atualizarCombate();
+    return;
+  } else if (item.tipo === "buffDano") {
+    jogador.oleoAtivo = true;
+    criarAura("mana");
+    mostrarNumeroFlutuante("jogador", "🛢️ +60% DANO!", "critico");
+    registrar(`${item.icone} Você aplicou ${item.nome}: próximo ataque terá +60% de dano (ação rápida)!`);
+    atualizarCombate();
+    return;
+  } else if (item.tipo === "purificar") {
+    jogador.maldicao = 0;
+    jogador.veneno = 0;
+    const cura = curarJogador(jogador.hpMaximo * 0.20);
+    criarAura("vida");
+    mostrarNumeroFlutuante("jogador", `+${cura} HP`, "cura");
+    registrar(`${item.icone} Você usou ${item.nome}, removeu maldições e venenos e recuperou ${cura} HP!`);
+    atualizarCombate();
+  } else if (item.tipo === "dreno") {
+    const mod = prepararPosturaDoTurno();
+    const dado = await rolarD20(item.nome, mod.vantagem, jogador.atributos.inteligencia);
+    const danoBruto = Math.round((Math.round(danoDoJogador() * item.fator) + rodada * 2) * mod.fatorDano);
+    jogador.oleoAtivo = false;
+    const resultado = aplicarDadoNoDano(danoBruto, dado, ultimoDadoNatural);
+
+    await animarAtaqueJogador("fogo", resultado.dano, resultado.tipo === "CRÍTICO");
+
+    if (resultado.dano === 0) {
+      registrar(`🎲 d20: ${dado} — ${item.icone} ${item.nome} falhou!`);
+    } else {
+      const cura = curarJogador(resultado.dano * 0.5);
+      criarAura("vida");
+      mostrarNumeroFlutuante("jogador", `+${cura} HP`, "cura");
+      registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${item.icone} ${item.nome} causou ${resultado.dano} de dano e drenou +${cura} HP!`);
+      if (causarDano(resultado.dano)) return;
+    }
   } else if (item.tipo === "dano") {
     const mod = prepararPosturaDoTurno();
     const dado = await rolarD20(item.nome, mod.vantagem);
     const danoBruto = Math.round((Math.round(danoDoJogador() * item.fator) + rodada * 2) * mod.fatorDano);
-    const resultado = aplicarDadoNoDano(danoBruto, dado);
+    jogador.oleoAtivo = false;
+    const resultado = aplicarDadoNoDano(danoBruto, dado, ultimoDadoNatural);
     const tipoProj = item.id === "pergaminhoRaio" ? "raio" : item.id === "pergaminhoGelo" ? "gelo" : "fogo";
 
-    await animarAtaqueJogador(tipoProj, resultado.dano, dado === 20);
+    await animarAtaqueJogador(tipoProj, resultado.dano, resultado.tipo === "CRÍTICO");
 
     if (resultado.dano === 0) {
       registrar(`🎲 d20: ${dado} — ${item.icone} ${item.nome} falhou!`);
@@ -1313,6 +1396,20 @@ async function usarItem(id) {
   await turnoDoInimigo();
 }
 
+// Aplica dano ao jogador respeitando escudo arcano
+function aplicarDanoAoJogador(danoBruto) {
+  let danoSofrido = danoBruto;
+  let msgEscudo = "";
+  if (jogador.buffs.escudo > 0) {
+    const absorvido = Math.min(jogador.buffs.escudo, danoSofrido);
+    jogador.buffs.escudo -= absorvido;
+    danoSofrido -= absorvido;
+    msgEscudo = ` (🛡️ Escudo absorveu ${absorvido})`;
+  }
+  jogador.hp = Math.max(0, jogador.hp - danoSofrido);
+  return { danoSofrido, msgEscudo };
+}
+
 // Turno do inimigo: executa exatamente a intenção anunciada e sorteia a próxima
 async function turnoDoInimigo() {
   const acao = inimigo.intencao;
@@ -1320,6 +1417,7 @@ async function turnoDoInimigo() {
   const avatarInimigo = document.getElementById("avatar-inimigo");
   const avatarJogador = document.getElementById("avatar-jogador");
   const arena = document.getElementById("arena");
+  const temEspinhos = jogador.reliquias.some(r => r.id === "escudoEspinhos");
 
   if (acao === "defesa") {
     if (dado === 1) {
@@ -1334,6 +1432,11 @@ async function turnoDoInimigo() {
       animarClasse(avatarJogador, "esquiva", 420);
       mostrarNumeroFlutuante("jogador", "ESQUIVOU!", "esquiva");
       registrar(`💨 Você esquivou da Maldição de ${inimigo.nome} (d20: ${dado})!`);
+      if (temEspinhos) {
+        registrar(`🌵 Broquel de Espinhos devolveu 4 de dano!`);
+        mostrarNumeroFlutuante("inimigo", "-4", "dano");
+        if (causarDano(4)) return;
+      }
     } else if (dado === 1) {
       mostrarNumeroFlutuante("jogador", "RESISTIU!", "esquiva");
       registrar(`🎲 d20: ${dado} — ${inimigo.nome} tentou lançar Maldição, mas falhou!`);
@@ -1345,47 +1448,97 @@ async function turnoDoInimigo() {
       registrar(`🎲 d20: ${dado} — ☠️ ${inimigo.nome} lançou Maldição (-2 Dano e Defesa por 2 turnos)!`);
     }
   } else {
-    const ehPesado = acao === "pesado";
+    const ehPesado = acao === "pesado" || acao === "bossEspecial";
     animarClasse(avatarInimigo, ehPesado ? "avanco-pesado" : "avanco", 420);
     await esperar(ehPesado ? 210 : 150);
 
-    if (jogador.esquivando) {
-      const nomeAcao = ehPesado ? "Golpe Pesado" : "Ataque Normal";
+    // Ataque veloz tem 50% de chance de acertar mesmo com esquiva ativa
+    const velozAcertouEsquiva = acao === "veloz" && jogador.esquivando && Math.random() < 0.5;
+    if (jogador.esquivando && !velozAcertouEsquiva) {
       animarClasse(avatarJogador, "esquiva", 420);
       mostrarNumeroFlutuante("jogador", "ESQUIVOU!", "esquiva");
-      registrar(`💨 Você esquivou do ${nomeAcao} de ${inimigo.nome} (d20: ${dado})!`);
+      registrar(`💨 Você esquivou do ataque de ${inimigo.nome} (d20: ${dado})!`);
+      if (temEspinhos) {
+        registrar(`🌵 Broquel de Espinhos devolveu 4 de dano!`);
+        mostrarNumeroFlutuante("inimigo", "-4", "dano");
+        if (causarDano(4)) return;
+      }
     } else {
-      const danoBaseInimigo = ehPesado ? Math.round(inimigo.dano * 1.5) : inimigo.dano;
-      const nomeAcao = ehPesado ? "💥 Golpe Pesado" : "Ataque Normal";
+      let mult = 1;
+      let nomeAcao = "Ataque Normal";
+      if (acao === "pesado") { mult = 1.5; nomeAcao = "💥 Golpe Pesado"; }
+      else if (acao === "veloz") { mult = 0.85; nomeAcao = velozAcertouEsquiva ? "⚡ Ataque Veloz (furou esquiva!)" : "⚡ Ataque Veloz"; }
+      else if (acao === "perfurante") { mult = 1.0; nomeAcao = "🗡️ Ataque Perfurante"; }
+      else if (acao === "veneno") { mult = 0.8; nomeAcao = "🧪 Picada Tóxica"; }
+      else if (acao === "bossEspecial") { mult = 1.35; nomeAcao = "👑 Golpe Especial"; }
+
+      const danoBaseInimigo = Math.round(inimigo.dano * mult);
       const resultado = aplicarDadoNoDano(danoBaseInimigo, dado);
 
       if (resultado.dano === 0) {
         mostrarNumeroFlutuante("jogador", "ERROU!", "errou");
         registrar(`🎲 d20: ${dado} — ${inimigo.nome} usou ${nomeAcao} e errou!`);
+      } else if (acao === "bossEspecial" && inimigo.nome.includes("Rei Goblin")) {
+        // Frenesi Goblin: 2 golpes rápidos
+        const golpe = danoRecebido(Math.round(resultado.dano * 0.65));
+        const r1 = aplicarDanoAoJogador(golpe);
+        const r2 = aplicarDanoAoJogador(golpe);
+        animarClasse(avatarJogador, "acerto", 350);
+        criarParticulas("jogador", "#f59e0b");
+        animarClasse(arena, "sacudir", 320);
+        mostrarNumeroFlutuante("jogador", `-${r1.danoSofrido + r2.danoSofrido}`, "critico");
+        registrar(`🎲 d20: ${dado} — 👑 Frenesi Goblin! Acertou 2 golpes (${r1.danoSofrido} + ${r2.danoSofrido} de dano).`);
       } else {
-        const danoBruto = danoRecebido(resultado.dano);
-        let danoSofrido = danoBruto;
-        let msgEscudo = "";
-
-        if (jogador.buffs.escudo > 0) {
-          const absorvido = Math.min(jogador.buffs.escudo, danoSofrido);
-          jogador.buffs.escudo -= absorvido;
-          danoSofrido -= absorvido;
-          msgEscudo = ` (🛡️ Escudo absorveu ${absorvido})`;
+        let danoCalculado;
+        if (acao === "perfurante" || (acao === "bossEspecial" && (inimigo.nome.includes("Lich") || inimigo.nome.includes("Senhor do Abismo")))) {
+          danoCalculado = Math.max(1, resultado.dano - Math.floor(defesaTotal() / 2));
+          if (jogador.buffs.pelePedra > 0) danoCalculado = Math.max(1, Math.floor(danoCalculado / 2));
+        } else {
+          danoCalculado = danoRecebido(resultado.dano);
         }
 
-        jogador.hp = Math.max(0, jogador.hp - danoSofrido);
+        const { danoSofrido, msgEscudo } = aplicarDanoAoJogador(danoCalculado);
         animarClasse(avatarJogador, "acerto", 350);
         criarParticulas("jogador", ehPesado ? "#f59e0b" : "#ef4444");
         if (ehPesado) criarOnda("jogador");
         mostrarNumeroFlutuante("jogador", danoSofrido > 0 ? `-${danoSofrido}` : "ABSORVIDO!", danoSofrido > 0 ? (dado === 20 ? "critico" : "dano") : "esquiva");
         if (dado === 20 || inimigo.boss || ehPesado) animarClasse(arena, "sacudir", 320);
-        registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.${msgEscudo}`);
+
+        let extraMsg = "";
+        if (acao === "veneno") {
+          jogador.veneno = 2;
+          extraMsg = " Você foi envenenado por 2 turnos!";
+        } else if (acao === "bossEspecial") {
+          if (inimigo.nome.includes("Aranha")) {
+            jogador.veneno = 3;
+            extraMsg = " 🕸️ Teia Venenosa aplicou veneno por 3 turnos!";
+          } else if (inimigo.nome.includes("Lich")) {
+            const drenada = Math.min(jogador.mana, 15);
+            jogador.mana -= drenada;
+            extraMsg = ` 💀 Dreno de Alma drenou ${drenada} Mana!`;
+          } else if (inimigo.nome.includes("Vampiro") && danoSofrido > 0) {
+            inimigo.hp = Math.min(inimigo.hpMaximo, inimigo.hp + danoSofrido);
+            mostrarNumeroFlutuante("inimigo", `+${danoSofrido} HP`, "cura");
+            extraMsg = ` 🧛 Mordida Vampírica curou o Boss em ${danoSofrido} HP!`;
+          } else if (inimigo.nome.includes("Senhor do Abismo")) {
+            jogador.veneno = 2;
+            extraMsg = " 🔥 Chama Infernal aplicou queimadura por 2 turnos!";
+          }
+        }
+        registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.${msgEscudo}${extraMsg}`);
       }
     }
   }
 
-  // Fim do turno: limpa flags temporárias, processa regen, reduz maldição/buffs, regenera mana e sorteia próxima intenção
+  // Fim do turno: veneno contínuo, limpa flags, regen, buffs e sorteia próxima intenção
+  if (jogador.veneno > 0 && jogador.hp > 0) {
+    const danoVeneno = Math.max(2, Math.round(jogador.hpMaximo * 0.06));
+    jogador.hp = Math.max(0, jogador.hp - danoVeneno);
+    mostrarNumeroFlutuante("jogador", `🧪 -${danoVeneno}`, "dano");
+    registrar(`🧪 Veneno causou ${danoVeneno} de dano contínuo.`);
+    jogador.veneno--;
+  }
+
   jogador.esquivando = false;
   jogador.vulneravel = false;
   jogador.focoAtivo = false;
@@ -1415,12 +1568,14 @@ function vencer() {
   combateAtivo = false;
   atualizarBotoesDeAcao();
   document.getElementById("avatar-inimigo").classList.add("derrota");
+  veioDeBoss = inimigo.boss;
   registrarRecorde(rodada, inimigo.boss);
 
   const curaBase = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
   const curaVampiro = jogador.reliquias.some(r => r.id === "amuletoVampiro") ? curarJogador(5) : 0;
   const cura = curaBase + curaVampiro;
-  const manaRec = recuperarMana(REGEN_MANA_TURNO);
+  const manaExtra = jogador.reliquias.some(r => r.id === "caliceArcano") ? 6 : 0;
+  const manaRec = recuperarMana(REGEN_MANA_TURNO + manaExtra);
 
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
     `(+${cura} HP, +${manaRec} Mana)`;
@@ -1429,9 +1584,10 @@ function vencer() {
   }
   document.getElementById("texto-vitoria").textContent = texto;
 
-  // Inimigos comuns têm 35% de chance de não dropar recompensa (a menos que seja Boss ou caminho com bonusDrop)
+  // Inimigos comuns têm 35% de chance de não dropar recompensa (10% com Moeda da Fortuna; Boss/bonusDrop = 100%)
   const garanteDrop = inimigo.boss || (proximoCaminho && proximoCaminho.bonusDrop);
-  if (!garanteDrop && Math.random() < 0.35) {
+  const chanceSemDrop = jogador.reliquias.some(r => r.id === "coroaGanancia") ? 0.10 : 0.35;
+  if (!garanteDrop && Math.random() < chanceSemDrop) {
     document.getElementById("lista-recompensas").innerHTML = "";
     document.getElementById("titulo-recompensa").textContent = "💀 O inimigo não carregava nenhuma recompensa.";
     recompensaEscolhida = true;
@@ -1698,16 +1854,26 @@ function atualizarStatusJornada() {
 }
 
 function abrirTelaJornada() {
-  salvarProgresso();
   acaoAcampamentoUsada = false;
   ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia"].forEach(id => {
     document.getElementById(id).classList.remove("escolhida", "descartada");
   });
   document.getElementById("jornada-area").textContent = `📍 ${obterArea(rodada + 1).nome}`;
   atualizarStatusJornada();
-  document.getElementById("jornada-resultado").textContent =
-    "Você pode fazer 1 ação no acampamento antes de escolher o caminho.";
+
+  const blocoAcampamento = document.getElementById("bloco-acampamento");
+  if (veioDeBoss) {
+    blocoAcampamento.classList.remove("oculto");
+    document.getElementById("jornada-resultado").textContent =
+      "👑 Boss derrotado! Você montou um Acampamento seguro antes de entrar na nova área (1 ação disponível).";
+  } else {
+    blocoAcampamento.classList.add("oculto");
+    document.getElementById("jornada-resultado").textContent =
+      "Você saqueou a área. Escolha por qual trilha seguir:";
+  }
+
   montarCaminhos();
+  salvarProgresso();
   mostrarTela("tela-jornada");
 }
 
@@ -1723,7 +1889,7 @@ function montarCaminhos() {
       icone: "🔥",
       nome: "Trilha Perigosa",
       descricao: percepcaoAlta
-        ? "Inimigo +25% mais forte, mas 100% de chance de recompensa."
+        ? "Inimigo +30% mais forte, mas 100% de chance de recompensa."
         : "Pegadas profundas e baús antigos à vista... (Percepção baixa)",
     },
     {
@@ -1739,7 +1905,7 @@ function montarCaminhos() {
       icone: "🌑",
       nome: "Atalho Sombrio",
       descricao: percepcaoAlta
-        ? "Inimigo com -20% HP, mas 40% de chance de emboscada (-10% HP) ao entrar."
+        ? "Inimigo com -15% HP, mas 40% de chance de emboscada (-10% HP) ao entrar."
         : "Passagem estreita e silenciosa... (Percepção baixa)",
     },
   ];
@@ -1788,15 +1954,9 @@ function executarAcaoAcampamento(tipo, cardEl) {
   const resEl = document.getElementById("jornada-resultado");
 
   if (tipo === "descansar") {
-    const total = d20 + jogador.atributos.percepcao;
-    if (total >= 10) {
-      const cura = curarJogador(jogador.hpMaximo * 0.40);
-      const manaRec = recuperarMana(jogador.manaMaximo * 0.30);
-      resEl.textContent = `⛺ Descanso seguro (d20: ${d20} + ${jogador.atributos.percepcao} PER = ${total})! +${cura} HP e +${manaRec} Mana.`;
-    } else {
-      const cura = curarJogador(jogador.hpMaximo * 0.15);
-      resEl.textContent = `⚠️ Emboscada no acampamento (d20: ${d20} + ${jogador.atributos.percepcao} PER = ${total})! Você descansou pouco (+${cura} HP).`;
-    }
+    const cura = curarJogador(jogador.hpMaximo * 0.60);
+    const manaRec = recuperarMana(jogador.manaMaximo * 0.50);
+    resEl.textContent = `⛺ Descanso seguro pós-Boss! +${cura} HP e +${manaRec} Mana.`;
   } else if (tipo === "fisico") {
     const usaForca = jogador.atributos.forca >= jogador.atributos.destreza;
     const chave = usaForca ? "forca" : "destreza";
@@ -1826,6 +1986,7 @@ function executarAcaoAcampamento(tipo, cardEl) {
 }
 
 function seguirCaminho(caminho) {
+  veioDeBoss = false;
   rodada++;
 
   if (caminho.tipo === "santuario") {
