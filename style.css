@@ -1095,3 +1095,110 @@ button:disabled {
     font-size: 0.78rem;
   }
 }
+
+/* ===== Sistema de Cartas (Deckbuilder) ===== */
+.hud-cartas {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-cartas button {
+  margin-top: 0;
+}
+
+.energia-orbe {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  border: 2px solid var(--ouro);
+  background: radial-gradient(circle, #1e3a8a, #0f172a);
+  color: #fde047;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.pilhas-info {
+  display: flex;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.mao-cartas {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  min-height: 155px;
+}
+
+.carta-mao {
+  width: 138px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #241d17, #130f0c);
+  border: 1px solid var(--ouro-suave);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.18s, border-color 0.18s;
+  position: relative;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+}
+
+.carta-mao:hover:not(.sem-energia) {
+  transform: translateY(-8px);
+  border-color: var(--ouro);
+}
+
+.carta-mao.sem-energia {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.carta-custo {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #93c5fd;
+  font-size: 0.85rem;
+}
+
+.carta-icone {
+  font-size: 1.7rem;
+  margin-bottom: 4px;
+}
+
+.carta-nome {
+  font-family: "Cinzel", Georgia, serif;
+  color: var(--ouro);
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.carta-tipo {
+  font-size: 0.72rem;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.carta-desc {
+  font-size: 0.78rem;
+  color: var(--pergaminho);
+  line-height: 1.3;
+}

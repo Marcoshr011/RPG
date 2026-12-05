@@ -35,6 +35,23 @@ const CLASSES = [
     habilidade2: { nome: "Aura Sagrada", custo: 20, tipo: "purificar", descricao: "Remove maldição, cura 15% HP e dá +3 Defesa por 2 turnos" } },
 ];
 
+const CARTAS_BASE = {
+  golpe:         { id: "golpe",         nome: "Golpe",          tipo: "Ataque",     custo: 1, dano: 7,     upgradeDano: 3,                 icone: "⚔️", descricao: "Causa 7 de dano." },
+  defender:      { id: "defender",      nome: "Defender",       tipo: "Habilidade", custo: 1, bloqueio: 6, upgradeBloqueio: 3,             icone: "🛡️", descricao: "Ganha 6 de Bloqueio." },
+  golpePesado:   { id: "golpePesado",   nome: "Esmagar",        tipo: "Ataque",     custo: 2, dano: 14,    vulneravel: 2, upgradeDano: 4,  icone: "💥", descricao: "Causa 14 de dano e aplica 2 Vulnerável." },
+  tiroRapido:    { id: "tiroRapido",    nome: "Disparo Ágil",   tipo: "Ataque",     custo: 1, dano: 5,     comprar: 1, upgradeDano: 3,     icone: "🏹", descricao: "Causa 5 de dano e compra 1 carta." },
+  bolaFogo:      { id: "bolaFogo",      nome: "Bola de Fogo",   tipo: "Ataque",     custo: 2, dano: 16,    upgradeDano: 5,                 icone: "🔥", descricao: "Causa 16 de dano mágico." },
+  muralha:       { id: "muralha",       nome: "Escudo Arcano",  tipo: "Habilidade", custo: 2, bloqueio: 14, upgradeBloqueio: 4,            icone: "🔮", descricao: "Ganha 14 de Bloqueio." },
+  golpeDuplo:    { id: "golpeDuplo",    nome: "Corte Duplo",    tipo: "Ataque",     custo: 1, dano: 4,     hits: 2, upgradeDano: 2,        icone: "⚔️", descricao: "Causa 4 de dano 2 vezes." },
+  furia:         { id: "furia",         nome: "Forma Demoníaca",tipo: "Poder",      custo: 2, forcaBonus: 2, upgradeCusto: 1,             icone: "🔥", descricao: "Poder: Ganha +2 Força por todo o combate." },
+  barreiraFerro: { id: "barreiraFerro", nome: "Postura de Ferro",tipo: "Habilidade",custo: 1, bloqueio: 8, comprar: 1, upgradeBloqueio: 3, icone: "🛡️", descricao: "Ganha 8 de Bloqueio e compra 1 carta." },
+  dardoVeneno:   { id: "dardoVeneno",   nome: "Nuvem Tóxica",   tipo: "Habilidade", custo: 1, venenoInimigo: 5, upgradeVeneno: 3,         icone: "🧪", descricao: "Aplica 5 de Veneno no inimigo." },
+  executar:      { id: "executar",      nome: "Execução",       tipo: "Ataque",     custo: 2, dano: 18,    upgradeDano: 6,                 icone: "🪓", descricao: "Causa 18 de dano brutal." },
+  focoArcano:    { id: "focoArcano",    nome: "Canalizar",      tipo: "Habilidade", custo: 0, energiaExtra: 1, comprar: 1, upgradeComprar: 1, icone: "⚡", descricao: "Ganha +1 Energia e compra 1 carta." },
+  espinhos:      { id: "espinhos",      nome: "Manto de Espinhos",tipo: "Poder",    custo: 1, espinhosBonus: 3, upgradeEspinhos: 2,       icone: "🌵", descricao: "Poder: Devolve 3 de dano ao ser atacado." },
+  curaSagrada:   { id: "curaSagrada",   nome: "Luz Restauradora",tipo: "Habilidade",custo: 1, cura: 8,     upgradeCura: 4,                 icone: "✨", descricao: "Cura 8 de HP (Exaustão)." },
+};
+
 // Áreas do jogo: mudam a cada Boss derrotado (a cada 10 rodadas)
 const AREAS = [
   { nome: "Floresta Sombria",    cor: "#4caf50", inimigo: "Goblin",          boss: "Rei Goblin" },
@@ -267,6 +284,18 @@ function rolarD20(rotulo, vantagem = false, bonus = 0) {
 
   const dadoEl = document.getElementById("dado-d20");
   const textoEl = document.getElementById("dado-texto");
+  if (!dadoEl || !textoEl) {
+    const d1 = Math.floor(Math.random() * 20) + 1;
+    const d2 = vantagem ? Math.floor(Math.random() * 20) + 1 : d1;
+    let valor = Math.max(d1, d2);
+    if (valor === 1 && jogador && jogador.reliquias && jogador.reliquias.some(r => r.id === "dadoViciado")) {
+      valor = 6;
+    }
+    ultimoDadoNatural = valor;
+    rolandoDado = false;
+    atualizarBotoesDeAcao();
+    return Promise.resolve(valor + bonus);
+  }
   dadoEl.classList.remove("critico", "falha");
   dadoEl.classList.add("rolando");
   textoEl.textContent = vantagem ? `${rotulo} rolando 2d20 (Vantagem)...` : `${rotulo} rolando d20...`;
@@ -449,6 +478,18 @@ const RELIQUIAS_POOL = [
 
 function escolherClasse(classe) {
   const manaMax = classe.mana + classe.atributos.inteligencia * 5;
+  const baralhoInicial = [
+    { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe },
+    { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender },
+  ];
+  if (classe.nome === "Guerreiro" || classe.nome === "Anão") {
+    baralhoInicial.push({ ...CARTAS_BASE.golpePesado }, { ...CARTAS_BASE.golpePesado });
+  } else if (classe.nome === "Elfo" || classe.nome === "Druida") {
+    baralhoInicial.push({ ...CARTAS_BASE.tiroRapido }, { ...CARTAS_BASE.tiroRapido });
+  } else {
+    baralhoInicial.push({ ...CARTAS_BASE.bolaFogo }, { ...CARTAS_BASE.muralha });
+  }
+
   jogador = {
     classe: classe,
     atributos: { ...classe.atributos },
@@ -472,6 +513,15 @@ function escolherClasse(classe) {
     maldicao: 0,       // turnos restantes de debuff (-2 Dano e -2 Defesa)
     veneno: 0,         // turnos restantes de veneno/sangramento
     buffs: { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 },
+    combateBuffs: { forca: 0, espinhos: 0 },
+    ouro: 50,
+    baralho: baralhoInicial,
+    energiaMax: 3,
+    energia: 3,
+    bloqueio: 0,
+    compra: [],
+    mao: [],
+    descarte: [],
   };
   rodada = 1;
   iniciarCombate();
@@ -479,7 +529,8 @@ function escolherClasse(classe) {
 
 function modificadorDano() {
   const bonusBuff = jogador.buffs && jogador.buffs.forca > 0 ? 3 : 0;
-  return Math.max(jogador.atributos.forca, jogador.atributos.destreza) + bonusBuff;
+  const bonusPoder = jogador.combateBuffs ? jogador.combateBuffs.forca : 0;
+  return Math.max(jogador.atributos.forca, jogador.atributos.destreza) + bonusBuff + bonusPoder;
 }
 
 function custoHabilidade() {
@@ -1074,7 +1125,8 @@ function selecionarPostura(novaPostura) {
     imprudente: "Vantagem (2d20, maior) e +35% dano • Inimigo ganha Vantagem",
     foco:       "-25% dano • +4 na Esquiva/Defesa e +10% Mana",
   };
-  document.getElementById("postura-info").textContent = descricoes[novaPostura];
+  const infoEl = document.getElementById("postura-info");
+  if (infoEl) infoEl.textContent = descricoes[novaPostura];
 }
 
 // Prepara os efeitos da postura escolhida para o turno atual do jogador
@@ -1097,9 +1149,150 @@ function prepararPosturaDoTurno() {
   };
 }
 
+function embaralhar(lista) {
+  const copia = lista.map(c => ({ ...c }));
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function comprarCartas(qtd) {
+  for (let i = 0; i < qtd; i++) {
+    if (jogador.mao.length >= 8) break;
+    if (jogador.compra.length === 0) {
+      if (jogador.descarte.length === 0) break;
+      jogador.compra = embaralhar(jogador.descarte);
+      jogador.descarte = [];
+    }
+    jogador.mao.push(jogador.compra.pop());
+  }
+}
+
+function iniciarTurnoJogador() {
+  jogador.bloqueio = 0;
+  jogador.energia = jogador.energiaMax;
+  comprarCartas(5);
+  atualizarCombate();
+}
+
+function renderizarMao() {
+  const container = document.getElementById("mao-cartas");
+  if (!container) return;
+  container.innerHTML = "";
+
+  jogador.mao.forEach((carta, indice) => {
+    const semEnergia = !combateAtivo || rolandoDado || jogador.energia < carta.custo;
+    const card = document.createElement("div");
+    card.className = "carta-mao" + (semEnergia ? " sem-energia" : "");
+    card.tabIndex = semEnergia ? -1 : 0;
+    card.innerHTML = `
+      <div class="carta-custo">${carta.custo}</div>
+      <div class="carta-icone">${carta.icone}</div>
+      <div class="carta-nome">${carta.nome}</div>
+      <div class="carta-tipo">${carta.tipo}</div>
+      <div class="carta-desc">${carta.descricao}</div>
+    `;
+    if (!semEnergia) {
+      card.addEventListener("click", () => jogarCarta(indice));
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          jogarCarta(indice);
+        }
+      });
+    }
+    container.appendChild(card);
+  });
+}
+
+async function jogarCarta(indice) {
+  if (!combateAtivo || rolandoDado) return;
+  const carta = jogador.mao[indice];
+  if (!carta || jogador.energia < carta.custo) return;
+
+  jogador.energia -= carta.custo;
+  jogador.mao.splice(indice, 1);
+
+  const exaustao = carta.tipo === "Poder" || (carta.descricao && carta.descricao.includes("Exaustão"));
+  if (!exaustao) {
+    jogador.descarte.push(carta);
+  }
+
+  if (carta.forcaBonus) {
+    jogador.combateBuffs = jogador.combateBuffs || { forca: 0, espinhos: 0 };
+    jogador.combateBuffs.forca += carta.forcaBonus;
+    criarAura("cura");
+    registrar(`🔥 ${carta.nome}: +${carta.forcaBonus} Força neste combate!`);
+  }
+
+  if (carta.espinhosBonus) {
+    jogador.combateBuffs = jogador.combateBuffs || { forca: 0, espinhos: 0 };
+    jogador.combateBuffs.espinhos += carta.espinhosBonus;
+    criarAura("cura");
+    registrar(`🌵 ${carta.nome}: devolve ${carta.espinhosBonus} de dano ao ser atacado!`);
+  }
+
+  if (carta.energiaExtra) {
+    jogador.energia += carta.energiaExtra;
+    mostrarNumeroFlutuante("jogador", `+${carta.energiaExtra} ⚡`, "esquiva");
+    registrar(`⚡ ${carta.nome}: +${carta.energiaExtra} de Energia!`);
+  }
+
+  if (carta.cura) {
+    const curado = curarJogador(carta.cura);
+    criarAura("cura");
+    mostrarNumeroFlutuante("jogador", `+${curado} HP`, "cura");
+    registrar(`✨ ${carta.nome}: curou ${curado} HP${exaustao ? " (Exaustão)" : ""}.`);
+  }
+
+  if (carta.bloqueio) {
+    jogador.bloqueio += carta.bloqueio;
+    criarAura("cura");
+    mostrarNumeroFlutuante("jogador", `+${carta.bloqueio} 🛡️`, "esquiva");
+    registrar(`🛡️ Você jogou ${carta.nome} e ganhou ${carta.bloqueio} de Bloqueio.`);
+  }
+
+  if (carta.venenoInimigo) {
+    inimigo.veneno = (inimigo.veneno || 0) + carta.venenoInimigo;
+    criarParticulas("inimigo", "#4ade80");
+    mostrarNumeroFlutuante("inimigo", `🧪 +${carta.venenoInimigo}`, "dano");
+    registrar(`🧪 ${carta.nome} aplicou ${carta.venenoInimigo} de Veneno em ${inimigo.nome}!`);
+  }
+
+  if (carta.dano) {
+    const hits = carta.hits || 1;
+    const bonusEquip = Math.floor(modificadorDano() / 2);
+    for (let h = 0; h < hits; h++) {
+      let danoCarta = carta.dano + bonusEquip;
+      const critico = (inimigo.vulneravel || 0) > 0;
+      if (critico) danoCarta = Math.round(danoCarta * 1.5);
+
+      await animarAtaqueJogador(jogador.classe.arma.tipo, danoCarta, critico);
+      registrar(`⚔️ Você jogou ${carta.nome} e causou ${danoCarta} de dano${critico ? " (Vulnerável!)" : ""}.`);
+      if (causarDano(danoCarta)) return;
+    }
+  }
+
+  if (carta.vulneravel) {
+    inimigo.vulneravel = (inimigo.vulneravel || 0) + carta.vulneravel;
+    registrar(`💥 ${inimigo.nome} ficou Vulnerável por ${carta.vulneravel} turnos!`);
+  }
+
+  if (carta.comprar) {
+    comprarCartas(carta.comprar);
+    registrar(`📚 Você comprou ${carta.comprar} carta(s).`);
+  }
+
+  atualizarCombate();
+}
+
 function iniciarCombate() {
   salvarProgresso();
   inimigo = criarInimigo(rodada);
+  inimigo.vulneravel = 0;
+  inimigo.veneno = 0;
   combateAtivo = true;
   rolandoDado = false;
   jogador.esquivando = false;
@@ -1108,7 +1301,15 @@ function iniciarCombate() {
   jogador.focoAtivo = false;
   jogador.maldicao = 0;
   jogador.veneno = 0;
+  jogador.bloqueio = 0;
+  jogador.combateBuffs = { forca: 0, espinhos: 0 };
   jogador.buffs = { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 };
+  jogador.compra = embaralhar(jogador.baralho || [
+    CARTAS_BASE.golpe, CARTAS_BASE.golpe, CARTAS_BASE.golpe, CARTAS_BASE.golpe,
+    CARTAS_BASE.defender, CARTAS_BASE.defender, CARTAS_BASE.defender, CARTAS_BASE.defender,
+  ]);
+  jogador.mao = [];
+  jogador.descarte = [];
   sortearIntencao();
   selecionarPostura("padrao");
   fecharMochila();
@@ -1118,11 +1319,15 @@ function iniciarCombate() {
   aplicarVisualDaArea(obterArea(rodada));
   document.getElementById("log").innerHTML = "";
   document.getElementById("card-inimigo").classList.toggle("boss", inimigo.boss);
-  document.getElementById("dado-d20").textContent = "20";
-  document.getElementById("dado-d20").classList.remove("critico", "falha", "rolando");
-  document.getElementById("dado-texto").textContent = "Escolha uma ação para rolar o d20";
+  const dadoEl = document.getElementById("dado-d20");
+  const dadoTextoEl = document.getElementById("dado-texto");
+  if (dadoEl) {
+    dadoEl.textContent = "20";
+    dadoEl.classList.remove("critico", "falha", "rolando");
+  }
+  if (dadoTextoEl) dadoTextoEl.textContent = "Escolha uma ação para rolar o d20";
   registrar(inimigo.boss ? `⚠️ BOSS: ${inimigo.nome} apareceu!` : `${inimigo.nome} aparece!`);
-  atualizarCombate();
+  iniciarTurnoJogador();
   mostrarTela("tela-combate");
 }
 
@@ -1137,9 +1342,9 @@ function atualizarCombate() {
   const extraEsq = esquivaBonus() > 0 ? ` | 💨 +${esquivaBonus()}% Esq` : "";
   const textoMaldicao = jogador.maldicao > 0 ? ` | ☠️ Amaldiçoado (${jogador.maldicao})` : "";
   const textoVeneno = jogador.veneno > 0 ? ` | 🧪 Veneno (${jogador.veneno})` : "";
-  document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome}`;
+  document.getElementById("classe-jogador").textContent = `${classe.icone} ${classe.nome} (💰 ${jogador.ouro || 0} Ouro)`;
   document.getElementById("status-jogador").textContent =
-    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()}${extraEsq}${textoMaldicao}${textoVeneno}`;
+    `⚔️ Dano ${danoDoJogador()} | 🛡️ Defesa ${defesaTotal()} | 🛡️ Bloqueio: ${jogador.bloqueio || 0}${extraEsq}${textoMaldicao}${textoVeneno}`;
   document.getElementById("atributos-jogador").textContent =
     `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
   const hpJogadorPct = (jogador.hp / jogador.hpMaximo) * 100 + "%";
@@ -1168,19 +1373,32 @@ function atualizarCombate() {
   document.getElementById("barra-inimigo-rastro").style.width = hpInimigoPct;
   atualizarIntencaoInimigo();
 
+  const energiaEl = document.getElementById("energia-jogador");
+  const compraEl = document.getElementById("pilha-compra");
+  const descarteEl = document.getElementById("pilha-descarte");
+  if (energiaEl) energiaEl.textContent = `⚡ ${jogador.energia} / ${jogador.energiaMax}`;
+  if (compraEl) compraEl.textContent = `📚 Compra: ${jogador.compra.length}`;
+  if (descarteEl) descarteEl.textContent = `🗑️ Descarte: ${jogador.descarte.length}`;
+
+  renderizarMao();
   atualizarArena();
   atualizarBotoesDeAcao();
 }
 
 function atualizarBotoesDeAcao() {
+  const bloqueado = !combateAtivo || rolandoDado;
+  const btnEncerrar = document.getElementById("btn-encerrar-turno");
+  if (btnEncerrar) btnEncerrar.disabled = bloqueado;
+
+  const btnHabilidade = document.getElementById("btn-habilidade");
+  if (!btnHabilidade) return;
+
   const habilidade = jogador.classe.habilidade;
   const hab2 = jogador.classe.habilidade2;
   const custo = custoHabilidade();
   const qtdMochila = totalItensMochila();
-  const btnHabilidade = document.getElementById("btn-habilidade");
   const btnHabilidade2 = document.getElementById("btn-habilidade2");
   const btnMochila = document.getElementById("btn-mochila");
-  const bloqueado = !combateAtivo || rolandoDado;
 
   btnHabilidade.textContent = `✨ ${habilidade.nome} (${custo} MP)`;
   btnHabilidade.title = habilidade.descricao;
@@ -1474,15 +1692,21 @@ async function usarItem(id) {
   await turnoDoInimigo();
 }
 
-// Aplica dano ao jogador respeitando escudo arcano
+// Aplica dano ao jogador respeitando bloqueio de cartas e escudo arcano
 function aplicarDanoAoJogador(danoBruto) {
   let danoSofrido = danoBruto;
   let msgEscudo = "";
-  if (jogador.buffs.escudo > 0) {
+  if ((jogador.bloqueio || 0) > 0) {
+    const bloqAbsorvido = Math.min(jogador.bloqueio, danoSofrido);
+    jogador.bloqueio -= bloqAbsorvido;
+    danoSofrido -= bloqAbsorvido;
+    msgEscudo += ` (🛡️ Bloqueio absorveu ${bloqAbsorvido})`;
+  }
+  if (jogador.buffs.escudo > 0 && danoSofrido > 0) {
     const absorvido = Math.min(jogador.buffs.escudo, danoSofrido);
     jogador.buffs.escudo -= absorvido;
     danoSofrido -= absorvido;
-    msgEscudo = ` (🛡️ Escudo absorveu ${absorvido})`;
+    msgEscudo += ` (🛡️ Escudo absorveu ${absorvido})`;
   }
   jogador.hp = Math.max(0, jogador.hp - danoSofrido);
   return { danoSofrido, msgEscudo };
@@ -1490,6 +1714,18 @@ function aplicarDanoAoJogador(danoBruto) {
 
 // Turno do inimigo: executa exatamente a intenção anunciada e sorteia a próxima
 async function turnoDoInimigo() {
+  if (!combateAtivo) return;
+  if (jogador.mao && jogador.mao.length > 0) {
+    jogador.descarte.push(...jogador.mao);
+    jogador.mao = [];
+  }
+  if ((inimigo.veneno || 0) > 0) {
+    const danoVenenoInimigo = inimigo.veneno;
+    inimigo.veneno = Math.max(0, inimigo.veneno - 1);
+    mostrarNumeroFlutuante("inimigo", `🧪 -${danoVenenoInimigo}`, "dano");
+    registrar(`🧪 Veneno causou ${danoVenenoInimigo} de dano em ${inimigo.nome}!`);
+    if (causarDano(danoVenenoInimigo)) return;
+  }
   const acao = inimigo.intencao;
   const ehOfensivo = acao !== "defesa" && acao !== "maldicao";
   const bonusInimigo = ehOfensivo ? Math.floor(rodada / 3) + (inimigo.boss ? 2 : 0) : 0;
@@ -1606,6 +1842,12 @@ async function turnoDoInimigo() {
           }
         }
         registrar(`🎲 d20: ${dado} (${resultado.tipo}) — ${inimigo.nome} usou ${nomeAcao} e causou ${danoSofrido} de dano.${msgEscudo}${extraMsg}`);
+        const danoEspinhos = jogador.combateBuffs ? jogador.combateBuffs.espinhos : 0;
+        if (danoEspinhos > 0) {
+          mostrarNumeroFlutuante("inimigo", `🌵 -${danoEspinhos}`, "dano");
+          registrar(`🌵 Manto de Espinhos devolveu ${danoEspinhos} de dano!`);
+          if (causarDano(danoEspinhos)) return;
+        }
       }
     }
   }
@@ -1635,10 +1877,18 @@ async function turnoDoInimigo() {
 
   recuperarMana(REGEN_MANA_TURNO);
   sortearIntencao();
-  atualizarCombate();
 
   if (jogador.hp <= 0) {
+    atualizarCombate();
     perder();
+    return;
+  }
+
+  if (inimigo.hp > 0) {
+    inimigo.vulneravel = Math.max(0, (inimigo.vulneravel || 0) - 1);
+    iniciarTurnoJogador();
+  } else {
+    atualizarCombate();
   }
 }
 
@@ -1659,10 +1909,23 @@ function vencer() {
 
   jogador.bonusDanoCaminho = 0;
 
+  const ouroGanho = (inimigo.boss ? 45 : 15) + Math.floor(Math.random() * 10);
+  jogador.ouro = (jogador.ouro || 0) + ouroGanho;
+
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
-    `(+${cura} HP, +${manaRec} Mana)`;
+    `(+${cura} HP, +${manaRec} Mana, +${ouroGanho} 💰 Ouro)`;
   if (inimigo.boss) {
     texto += ` Nova área liberada: ${obterArea(rodada + 1).nome}!`;
+    const relBoss = gerarReliquia();
+    if (relBoss) {
+      const rel = relBoss.reliquia;
+      jogador.reliquias.push(rel);
+      if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
+      else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
+      else if (rel.id === "botasLeves") jogador.atributos.destreza += 2;
+      else if (rel.id === "cintoTita") { jogador.atributos.forca += 2; jogador.hpMaximo += 15; jogador.hp += 15; }
+      texto += ` Relíquia obtida: ${rel.icone} ${rel.nome}!`;
+    }
   }
   if (proximoCaminho && proximoCaminho.tipo === "arena_sombria") {
     const attrs = [
@@ -1686,17 +1949,7 @@ function vencer() {
   }
   document.getElementById("texto-vitoria").textContent = texto;
 
-  // Inimigos comuns têm 35% de chance de não dropar recompensa (10% com Moeda da Fortuna; Boss/bonusDrop = 100%)
-  const garanteDrop = inimigo.boss || (proximoCaminho && proximoCaminho.bonusDrop);
-  const chanceSemDrop = jogador.reliquias.some(r => r.id === "coroaGanancia") ? 0.10 : 0.35;
-  if (!garanteDrop && Math.random() < chanceSemDrop) {
-    document.getElementById("lista-recompensas").innerHTML = "";
-    document.getElementById("titulo-recompensa").textContent = "💀 O inimigo não carregava nenhuma recompensa.";
-    recompensaEscolhida = true;
-    document.getElementById("btn-proxima").disabled = false;
-  } else {
-    montarRecompensas(inimigo.boss);
-  }
+  montarRecompensas(inimigo.boss);
   proximoCaminho = null;
   setTimeout(() => mostrarTela("tela-vitoria"), 600);
 }
@@ -1831,58 +2084,34 @@ function gerarReliquia() {
   };
 }
 
-// Sorteia 3 opções variadas (equipamentos, consumíveis, addons, relíquias e bônus)
+// Sorteia 3 cartas aleatórias (excluindo Golpe e Defender básicos) para adicionar ao baralho
 function montarRecompensas(deBoss) {
   recompensaEscolhida = false;
   document.getElementById("btn-proxima").disabled = true;
+  const btnPular = document.getElementById("btn-pular-carta");
+  if (btnPular) btnPular.disabled = false;
   document.getElementById("titulo-recompensa").textContent =
-    deBoss ? "👑 Recompensa de Boss! Escolha 1:" : "Escolha 1 recompensa:";
+    deBoss ? "👑 Vitória contra Boss! Escolha 1 carta para o baralho:" : "Escolha 1 carta para adicionar ao baralho:";
 
   const lista = document.getElementById("lista-recompensas");
   lista.innerHTML = "";
 
-  const extras = RECOMPENSAS.map(r => {
-    const valor = deBoss ? r.boss : r.normal;
-    return { categoria: "bonus", id: r.id, icone: r.icone, nome: r.nome, valor: valor, descricao: r.texto(valor) };
-  });
+  const poolCartas = Object.values(CARTAS_BASE).filter(c => c.id !== "golpe" && c.id !== "defender");
+  const opcoes = sortear(poolCartas, 3);
 
-  const pool = [
-    gerarArma(deBoss),
-    gerarArmadura(deBoss),
-    gerarAcessorio(deBoss),
-    gerarConsumivel(deBoss),
-    gerarAddon(deBoss),
-    ...extras,
-  ];
-  const reliquia = gerarReliquia();
-  if (reliquia) pool.push(reliquia);
-
-  let opcoes;
-  if (proximoCaminho && proximoCaminho.tipo === "emboscada_tesouro") {
-    const especiais = pool.filter(p => p.categoria === "equipamento" || p.categoria === "reliquia");
-    const restantes = pool.filter(p => !especiais.includes(p));
-    const garantidas = sortear(especiais, 2);
-    opcoes = [...garantidas, ...sortear(restantes, 3 - garantidas.length)];
-  } else {
-    opcoes = sortear(pool, 3);
-  }
-
-  opcoes.forEach(opcao => {
+  opcoes.forEach(carta => {
     const card = document.createElement("div");
     card.className = "card arma recompensa";
     card.tabIndex = 0;
 
-    const comparacao = opcao.categoria === "equipamento"
-      ? `<p class="comparacao">${textoComparacao(opcao)}</p>`
-      : "";
-
     card.innerHTML = `
-      <div class="icone">${opcao.icone}</div>
-      <h3>${opcao.nome}</h3>
-      <p>${opcao.descricao}</p>
-      ${comparacao}
+      <div class="carta-custo">${carta.custo}</div>
+      <div class="icone">${carta.icone}</div>
+      <h3>${carta.nome}</h3>
+      <p class="bonus">${carta.tipo}</p>
+      <p class="descricao">${carta.descricao}</p>
     `;
-    const escolher = () => escolherRecompensa(opcao, card);
+    const escolher = () => escolherRecompensa(carta, card);
     card.addEventListener("click", escolher);
     card.addEventListener("keydown", evento => {
       if (evento.key === "Enter" || evento.key === " ") {
@@ -1894,48 +2123,20 @@ function montarRecompensas(deBoss) {
   });
 }
 
-// Aplica a recompensa escolhida (equipamento, consumível, addon, relíquia ou bônus)
-function escolherRecompensa(opcao, card) {
+// Adiciona a carta escolhida ao baralho do jogador
+function escolherRecompensa(carta, card) {
   if (recompensaEscolhida) return;
   recompensaEscolhida = true;
 
-  if (opcao.categoria === "equipamento") {
-    const antigo = jogador[opcao.slot];
-    const novo = opcao.item;
-
-    // Se o acessório antigo dava HP/Mana máxima, remove o bônus antigo antes de aplicar o novo
-    if (antigo && antigo.hp) jogador.hpMaximo = Math.max(10, jogador.hpMaximo - antigo.hp);
-    if (antigo && antigo.mana) jogador.manaMaximo = Math.max(0, jogador.manaMaximo - antigo.mana);
-
-    if (novo.hp) { jogador.hpMaximo += novo.hp; jogador.hp += novo.hp; }
-    if (novo.mana) { jogador.manaMaximo += novo.mana; jogador.mana += novo.mana; }
-
-    jogador.hp = Math.max(1, Math.min(jogador.hp, jogador.hpMaximo));
-    jogador.mana = Math.max(0, Math.min(jogador.mana, jogador.manaMaximo));
-    jogador[opcao.slot] = novo;
-  } else if (opcao.categoria === "consumivel") {
-    jogador.mochila[opcao.itemId] = (jogador.mochila[opcao.itemId] || 0) + opcao.quantidade;
-  } else if (opcao.categoria === "addon") {
-    if (opcao.tipo === "poder") jogador.addons.bonusMultiplicador += opcao.valor;
-    else jogador.addons.reducaoCusto += opcao.valor;
-  } else if (opcao.categoria === "reliquia") {
-    const rel = opcao.reliquia;
-    jogador.reliquias.push(rel);
-    if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
-    else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
-    else if (rel.id === "botasLeves") jogador.atributos.destreza += 2;
-    else if (rel.id === "cintoTita") { jogador.atributos.forca += 2; jogador.hpMaximo += 15; jogador.hp += 15; }
-  } else if (opcao.id === "dano") {
-    jogador.danoBase += opcao.valor;
-  } else if (opcao.id === "cura") {
-    curarJogador(jogador.hpMaximo * opcao.valor);
-  }
+  jogador.baralho.push({ ...carta });
 
   document.querySelectorAll("#lista-recompensas .recompensa").forEach(c => {
     c.classList.add(c === card ? "escolhida" : "descartada");
   });
+  const btnPular = document.getElementById("btn-pular-carta");
+  if (btnPular) btnPular.disabled = true;
   document.getElementById("resumo-jogador").textContent =
-    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ⚔️ ${danoDoJogador()} | 🛡️ ${defesaTotal()} | 🎒 ${totalItensMochila()}`;
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💰 ${jogador.ouro || 0} Ouro | 🃏 Baralho: ${jogador.baralho.length} cartas`;
   document.getElementById("btn-proxima").disabled = false;
 }
 
@@ -1959,14 +2160,14 @@ function proximaRodada() {
 
 function atualizarStatusJornada() {
   document.getElementById("jornada-status").textContent =
-    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | ` +
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | 💰 ${jogador.ouro || 0} Ouro | ` +
     `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
 }
 
 function abrirTelaJornada() {
   acaoAcampamentoUsada = false;
-  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia"].forEach(id => {
-    document.getElementById(id).classList.remove("escolhida", "descartada");
+  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia", "btn-forjar-carta"].forEach(id => {
+    document.getElementById(id)?.classList.remove("escolhida", "descartada");
   });
   document.getElementById("jornada-area").textContent = `📍 ${obterArea(rodada + 1).nome}`;
   atualizarStatusJornada();
@@ -2028,13 +2229,36 @@ function montarCaminhos() {
   });
 }
 
+function aprimorarCarta(carta) {
+  carta.nome += "+";
+  if (carta.upgradeCusto) carta.custo = Math.max(0, carta.custo - carta.upgradeCusto);
+  if (carta.dano) carta.dano += (carta.upgradeDano || 3);
+  if (carta.bloqueio) carta.bloqueio += (carta.upgradeBloqueio || 3);
+  if (carta.venenoInimigo) carta.venenoInimigo += (carta.upgradeVeneno || 3);
+  if (carta.cura) carta.cura += (carta.upgradeCura || 4);
+  if (carta.espinhosBonus) carta.espinhosBonus += (carta.upgradeEspinhos || 2);
+  if (carta.upgradeComprar) carta.comprar = (carta.comprar || 0) + carta.upgradeComprar;
+
+  const partes = [];
+  if (carta.dano) partes.push(`Causa ${carta.dano} de dano${carta.hits > 1 ? ` ${carta.hits} vezes` : ""}`);
+  if (carta.vulneravel) partes.push(`aplica ${carta.vulneravel} Vulnerável`);
+  if (carta.bloqueio) partes.push(`Ganha ${carta.bloqueio} de Bloqueio`);
+  if (carta.venenoInimigo) partes.push(`Aplica ${carta.venenoInimigo} de Veneno`);
+  if (carta.energiaExtra) partes.push(`Ganha +${carta.energiaExtra} Energia`);
+  if (carta.comprar) partes.push(`compra ${carta.comprar} carta(s)`);
+  if (carta.forcaBonus) partes.push(`Poder: +${carta.forcaBonus} Força no combate`);
+  if (carta.espinhosBonus) partes.push(`Poder: Devolve ${carta.espinhosBonus} de dano ao ser atacado`);
+  if (carta.cura) partes.push(`Cura ${carta.cura} de HP (Exaustão)`);
+  if (partes.length > 0) carta.descricao = partes.join(" e ") + ".";
+}
+
 function executarAcaoAcampamento(tipo, cardEl) {
   if (acaoAcampamentoUsada) return;
   acaoAcampamentoUsada = true;
 
-  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia"].forEach(id => {
+  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia", "btn-forjar-carta"].forEach(id => {
     const el = document.getElementById(id);
-    el.classList.add(el === cardEl ? "escolhida" : "descartada");
+    if (el) el.classList.add(el === cardEl ? "escolhida" : "descartada");
   });
 
   const d20 = Math.floor(Math.random() * 20) + 1;
@@ -2067,6 +2291,44 @@ function executarAcaoAcampamento(tipo, cardEl) {
     } else {
       resEl.textContent = `🌫️ Mente dispersa (d20: ${d20} + ${bonus} INT = ${total}), sem avanço desta vez.`;
     }
+  } else if (tipo === "forjar") {
+    const melhoraveis = (jogador.baralho || []).filter(c => !c.nome.includes("+"));
+    if (melhoraveis.length === 0) {
+      resEl.textContent = "⚒️ Todas as cartas do seu baralho já estão aprimoradas!";
+      atualizarStatusJornada();
+      return;
+    }
+
+    resEl.textContent = "⚒️ Escolha abaixo qual carta do seu baralho deseja aprimorar:";
+    const lista = document.getElementById("opcoes-caminhos");
+    lista.innerHTML = "";
+    melhoraveis.forEach(carta => {
+      const card = document.createElement("div");
+      card.className = "card arma";
+      card.tabIndex = 0;
+      card.innerHTML = `
+        <div class="carta-custo">${carta.custo}</div>
+        <div class="icone">${carta.icone}</div>
+        <h3>${carta.nome}</h3>
+        <p class="bonus">${carta.tipo}</p>
+        <p class="descricao">${carta.descricao}</p>
+      `;
+      const escolher = () => {
+        aprimorarCarta(carta);
+        resEl.textContent = `⚒️ ${carta.nome} aprimorada! Escolha o próximo caminho:`;
+        atualizarStatusJornada();
+        montarCaminhos();
+      };
+      card.addEventListener("click", escolher);
+      card.addEventListener("keydown", evento => {
+        if (evento.key === "Enter" || evento.key === " ") {
+          evento.preventDefault();
+          escolher();
+        }
+      });
+      lista.appendChild(card);
+    });
+    return;
   }
 
   atualizarStatusJornada();
@@ -2149,11 +2411,22 @@ function reiniciar() {
 document.querySelectorAll(".btn-postura").forEach(btn => {
   btn.addEventListener("click", () => selecionarPostura(btn.dataset.postura));
 });
-document.getElementById("btn-atacar").addEventListener("click", atacar);
-document.getElementById("btn-habilidade").addEventListener("click", usarHabilidade);
-document.getElementById("btn-habilidade2").addEventListener("click", usarHabilidade2);
-document.getElementById("btn-esquivar").addEventListener("click", esquivar);
-document.getElementById("btn-mochila").addEventListener("click", toggleMochila);
+document.getElementById("btn-atacar")?.addEventListener("click", atacar);
+document.getElementById("btn-habilidade")?.addEventListener("click", usarHabilidade);
+document.getElementById("btn-habilidade2")?.addEventListener("click", usarHabilidade2);
+document.getElementById("btn-esquivar")?.addEventListener("click", esquivar);
+document.getElementById("btn-mochila")?.addEventListener("click", toggleMochila);
+document.getElementById("btn-encerrar-turno")?.addEventListener("click", turnoDoInimigo);
+document.getElementById("btn-pular-carta")?.addEventListener("click", () => {
+  if (recompensaEscolhida) return;
+  recompensaEscolhida = true;
+  jogador.ouro = (jogador.ouro || 0) + 10;
+  document.querySelectorAll("#lista-recompensas .recompensa").forEach(c => c.classList.add("descartada"));
+  document.getElementById("btn-pular-carta").disabled = true;
+  document.getElementById("resumo-jogador").textContent =
+    `⏭️ Carta pulada (+10 💰 Ouro)! Total: ${jogador.ouro} Ouro | 🃏 Baralho: ${jogador.baralho.length} cartas`;
+  document.getElementById("btn-proxima").disabled = false;
+});
 document.getElementById("btn-proxima").addEventListener("click", proximaRodada);
 document.getElementById("btn-reiniciar").addEventListener("click", reiniciar);
 document.getElementById("btn-continuar").addEventListener("click", () => {
@@ -2172,8 +2445,10 @@ document.getElementById("btn-continuar").addEventListener("click", () => {
   ["btn-descansar", "descansar"],
   ["btn-treinar-fisico", "fisico"],
   ["btn-treinar-magia", "magia"],
+  ["btn-forjar-carta", "forjar"],
 ].forEach(([id, tipo]) => {
   const el = document.getElementById(id);
+  if (!el) return;
   el.addEventListener("click", () => executarAcaoAcampamento(tipo, el));
   el.addEventListener("keydown", evento => {
     if (evento.key === "Enter" || evento.key === " ") {

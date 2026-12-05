@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
   <main id="game">
@@ -68,28 +68,15 @@
         </div>
       </div>
 
-      <!-- Simulação visual do dado d20 -->
-      <div class="dado-area">
-        <div id="dado-d20" class="dado-d20">20</div>
-        <span id="dado-texto">Escolha uma ação para rolar o d20</span>
+      <div class="hud-cartas">
+        <div class="energia-orbe" id="energia-jogador" title="Energia do Turno">⚡ 3 / 3</div>
+        <div class="pilhas-info">
+          <span id="pilha-compra">📚 Compra: 0</span>
+          <span id="pilha-descarte">🗑️ Descarte: 0</span>
+        </div>
+        <button id="btn-encerrar-turno">⏳ Encerrar Turno</button>
       </div>
-
-      <!-- Posturas táticas antes de agir -->
-      <div class="posturas" role="group" aria-label="Postura Tática">
-        <button type="button" class="btn-postura ativa" data-postura="padrao">⚖️ Padrão</button>
-        <button type="button" class="btn-postura" data-postura="imprudente">🔥 Imprudente</button>
-        <button type="button" class="btn-postura" data-postura="foco">🛡️ Foco Defensivo</button>
-      </div>
-      <p id="postura-info" class="postura-info">1d20 normal</p>
-
-      <!-- 4 ações do jogador -->
-      <div class="acoes">
-        <button id="btn-atacar">⚔️ Atacar</button>
-        <button id="btn-habilidade">✨ Habilidade</button>
-        <button id="btn-habilidade2">🔮 Tática</button>
-        <button id="btn-esquivar">💨 Esquivar</button>
-        <button id="btn-mochila">🎒 Mochila (0)</button>
-      </div>
+      <div id="mao-cartas" class="mao-cartas"></div>
 
       <!-- Painel da mochila (abre ao clicar no botão Mochila) -->
       <div id="painel-mochila" class="mochila oculto">
@@ -107,6 +94,7 @@
       <h3 id="titulo-recompensa" class="titulo-recompensa"></h3>
       <div id="lista-recompensas" class="armas"></div>
       <p id="resumo-jogador" class="status-texto"></p>
+      <button id="btn-pular-carta" style="margin-right: 10px;">⏭️ Pular Carta (+10 Ouro)</button>
       <button id="btn-proxima">Continuar Jornada</button>
     </section>
 
@@ -135,6 +123,11 @@
             <h3>Meditar Magia</h3>
             <p class="descricao">Teste d20 + INT (12+) para ganhar +1 INT e +5 Mana Máx.</p>
           </div>
+          <div class="card arma" id="btn-forjar-carta" tabindex="0">
+            <div class="icone">⚒️</div>
+            <h3>Aprimorar Carta</h3>
+            <p class="descricao">Evolui 1 carta do seu baralho para a versão + (mais forte)</p>
+          </div>
         </div>
       </div>
 
@@ -151,6 +144,6 @@
 
   </main>
 
-  <script src="game.js?v=25"></script>
+  <script src="game.js?v=27"></script>
 </body>
 </html>
