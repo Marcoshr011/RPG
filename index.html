@@ -8,10 +8,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <!-- Ao alterar style.css ou game.js, aumente o número de "?v=" para o navegador baixar a versão nova -->
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
   <main id="game">
+
+    <!-- Barra Superior Fixa estilo Slay the Spire -->
+    <header id="top-bar" class="top-bar oculto">
+      <span id="top-classe">⚔️ Classe</span>
+      <span id="top-hp">❤️ 80/80</span>
+      <span id="top-ouro">💰 99</span>
+      <div id="top-pocoes" class="top-pocoes" title="Poções Rápidas (clique em combate para usar sem gastar Energia)"></div>
+      <span id="top-andar">🗺️ Ato 1 — Andar 0/12</span>
+      <div id="top-reliquias" class="top-reliquias"></div>
+    </header>
 
     <!-- Tela 1: escolha da classe -->
     <section id="tela-inicial" class="tela ativa">
@@ -98,41 +108,47 @@
       <button id="btn-proxima">Continuar Jornada</button>
     </section>
 
-    <!-- Tela 3.5: jornada, acampamento e encruzilhada -->
-    <section id="tela-jornada" class="tela">
-      <p id="jornada-area" class="area"></p>
-      <h2>Encruzilhada da Jornada</h2>
-      <p id="jornada-status" class="status-texto"></p>
-      <p id="jornada-resultado" class="postura-info">Escolha uma atividade de acampamento ou siga pelo caminho:</p>
+    <!-- Tela 3.5: Mapa da Torre (Slay the Spire) -->
+    <section id="tela-mapa" class="tela">
+      <p id="mapa-area" class="area"></p>
+      <h2>Mapa da Torre</h2>
+      <p id="mapa-aviso" class="status-texto">Escolha um nó conectado ao seu caminho atual para subir rumo ao Boss:</p>
+      <div id="mapa-arvore" class="mapa-arvore"></div>
+    </section>
 
-      <div id="bloco-acampamento">
-        <h3 class="titulo-recompensa">Acampamento (1 ação por parada)</h3>
-        <div id="opcoes-acampamento" class="armas">
-          <div class="card arma" id="btn-descansar" tabindex="0">
-            <div class="icone">⛺</div>
-            <h3>Descansar</h3>
-            <p class="descricao">Recupera 60% HP e 50% Mana em segurança</p>
-          </div>
-          <div class="card arma" id="btn-treinar-fisico" tabindex="0">
-            <div class="icone">💪</div>
-            <h3>Treinar Físico</h3>
-            <p class="descricao">Teste d20 + FOR/DES (12+) para ganhar +1 permanente</p>
-          </div>
-          <div class="card arma" id="btn-treinar-magia" tabindex="0">
-            <div class="icone">📖</div>
-            <h3>Meditar Magia</h3>
-            <p class="descricao">Teste d20 + INT (12+) para ganhar +1 INT e +5 Mana Máx.</p>
-          </div>
-          <div class="card arma" id="btn-forjar-carta" tabindex="0">
-            <div class="icone">⚒️</div>
-            <h3>Aprimorar Carta</h3>
-            <p class="descricao">Evolui 1 carta do seu baralho para a versão + (mais forte)</p>
-          </div>
+    <!-- Tela 3.6: Fogueira de Descanso -->
+    <section id="tela-fogueira" class="tela">
+      <h2>⛺ Fogueira de Descanso</h2>
+      <p id="fogueira-status" class="status-texto"></p>
+      <div class="armas">
+        <div class="card arma" id="btn-fogueira-curar" tabindex="0">
+          <div class="icone">🔥</div>
+          <h3>Descansar</h3>
+          <p class="descricao">Cura 35% do seu HP Máximo</p>
+        </div>
+        <div class="card arma" id="btn-fogueira-forjar" tabindex="0">
+          <div class="icone">⚒️</div>
+          <h3>Forjar</h3>
+          <p class="descricao">Aprimora (Upgrade +) 1 carta do seu baralho</p>
         </div>
       </div>
+      <div id="fogueira-lista-cartas" class="armas" style="margin-top: 14px;"></div>
+    </section>
 
-      <h3 class="titulo-recompensa">Escolha o Próximo Caminho</h3>
-      <div id="opcoes-caminhos" class="armas"></div>
+    <!-- Tela 3.6.5: Evento Interativo -->
+    <section id="tela-evento" class="tela">
+      <p class="area">❓ Encontro Misterioso</p>
+      <h2 id="evento-titulo">Evento</h2>
+      <p id="evento-texto" class="descricao" style="max-width: 560px; margin: 0 auto 18px; font-size: 1rem;"></p>
+      <div id="evento-opcoes" class="armas"></div>
+    </section>
+
+    <!-- Tela 3.7: Mercador -->
+    <section id="tela-mercador" class="tela">
+      <h2>💰 Mercador Errante</h2>
+      <p id="mercador-ouro" class="status-texto"></p>
+      <div id="mercador-itens" class="armas"></div>
+      <button id="btn-sair-mercador">Voltar ao Mapa</button>
     </section>
 
     <!-- Tela 4: derrota -->
@@ -144,6 +160,6 @@
 
   </main>
 
-  <script src="game.js?v=27"></script>
+  <script src="game.js?v=30"></script>
 </body>
 </html>

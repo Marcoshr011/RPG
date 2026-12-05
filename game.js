@@ -6,34 +6,53 @@ const CLASSES = [
   { nome: "Guerreiro", icone: "⚔️", hp: 110, mana: 40, danoBase: 8, defesa: 2, descricao: "Equilibrado e versátil",
     atributos: { forca: 4, destreza: 2, inteligencia: 1, percepcao: 2 },
     arma: { nome: "Espada Longa",     tipo: "Espada",        icone: "🗡️", bonus: 4 },
+    reliquiaInicial: { id: "sangueArdente", icone: "🩸", nome: "Sangue Ardente", descricao: "Cura 6 HP ao vencer cada combate." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "golpePesado"],
     habilidade: { nome: "Golpe Poderoso", custo: 20, descricao: "Causa 2x o dano", multiplicador: 2 },
     habilidade2: { nome: "Grito de Guerra", custo: 15, tipo: "buffForca", turnos: 3, descricao: "+3 Força e +2 Defesa por 3 turnos" } },
   { nome: "Elfo",      icone: "🧝", hp: 85,  mana: 50, danoBase: 9, defesa: 1, descricao: "Ágil e preciso",
     atributos: { forca: 1, destreza: 4, inteligencia: 2, percepcao: 4 },
     arma: { nome: "Arco Élfico",      tipo: "Arco",          icone: "🏹", bonus: 6 },
+    reliquiaInicial: { id: "anelSerpente", icone: "🐍", nome: "Anel da Víbora", descricao: "Compra +2 cartas no 1º turno de cada combate." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "tiroRapido", "dardoVeneno"],
     habilidade: { nome: "Tiro Certeiro", custo: 20, descricao: "Causa 2.5x o dano", multiplicador: 2.5 },
     habilidade2: { nome: "Olhos de Águia", custo: 15, tipo: "garanteCritico", turnos: 1, descricao: "Próximo ataque tem acerto Crítico garantido" } },
   { nome: "Anão",      icone: "🧔", hp: 125, mana: 40, danoBase: 7, defesa: 3, descricao: "Robusto e teimoso",
     atributos: { forca: 4, destreza: 1, inteligencia: 1, percepcao: 3 },
     arma: { nome: "Machado de Guerra", tipo: "Machado",      icone: "🪓", bonus: 6 },
+    reliquiaInicial: { id: "bastiãoPedra", icone: "🪨", nome: "Runa do Bastião", descricao: "Conserva até 6 de Bloqueio de um turno para o outro." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "barreiraFerro", "espinhos"],
     habilidade: { nome: "Fúria Anã", custo: 20, descricao: "Causa 1.8x o dano e cura 15% da vida", multiplicador: 1.8, curaVida: 0.15 },
     habilidade2: { nome: "Pele de Pedra", custo: 15, tipo: "pelePedra", turnos: 2, descricao: "Reduz dano recebido pela metade por 2 turnos" } },
   { nome: "Mago",      icone: "🧙", hp: 70,  mana: 80, danoBase: 9, defesa: 0, descricao: "Frágil, mas devastador",
     atributos: { forca: 0, destreza: 2, inteligencia: 5, percepcao: 2 },
     arma: { nome: "Cajado Arcano",    tipo: "Cajado",        icone: "🪄", bonus: 9 },
+    reliquiaInicial: { id: "nucleoArcano", icone: "🔮", nome: "Núcleo Rachado", descricao: "Começa todo combate com +1 Energia no 1º turno." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "bolaFogo", "focoArcano"],
     habilidade: { nome: "Bola de Fogo", custo: 25, descricao: "Causa 3x o dano", multiplicador: 3 },
     habilidade2: { nome: "Barreira Arcana", custo: 20, tipo: "escudo", valor: 30, descricao: "Cria escudo arcano de 30 HP" } },
   { nome: "Druida",    icone: "🌿", hp: 90,  mana: 60, danoBase: 8, defesa: 2, descricao: "Selvagem e resiliente",
     atributos: { forca: 2, destreza: 3, inteligencia: 3, percepcao: 3 },
     arma: { nome: "Garras Selvagens", tipo: "Adagas/Garras", icone: "🐾", bonus: 6 },
+    reliquiaInicial: { id: "sementeVida", icone: "🌿", nome: "Semente Ancestral", descricao: "Aplica 2 de Veneno ao inimigo no início de todo combate." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "dardoVeneno", "curaSagrada"],
     habilidade: { nome: "Mordida Selvagem", custo: 20, descricao: "Causa 1.6x o dano e cura metade do dano", multiplicador: 1.6, rouboVida: 0.5 },
     habilidade2: { nome: "Regeneração", custo: 18, tipo: "regen", turnos: 3, descricao: "Cura 12% do HP e +3 Mana por 3 turnos" } },
   { nome: "Paladino",  icone: "🛡️", hp: 130, mana: 60, danoBase: 6, defesa: 4, descricao: "Defensor sagrado",
     atributos: { forca: 3, destreza: 1, inteligencia: 3, percepcao: 2 },
     arma: { nome: "Martelo Sagrado",  tipo: "Martelo",       icone: "🔨", bonus: 5 },
+    reliquiaInicial: { id: "brasaoLuz", icone: "🛡️", nome: "Brasão Sagrado", descricao: "Ganha 5 de Bloqueio no início de todo combate." },
+    deckInicial: ["golpe", "golpe", "golpe", "golpe", "defender", "defender", "defender", "defender", "muralha", "curaSagrada"],
     habilidade: { nome: "Luz Sagrada", custo: 25, descricao: "Causa 1.5x o dano e cura 25% da vida", multiplicador: 1.5, curaVida: 0.25 },
     habilidade2: { nome: "Aura Sagrada", custo: 20, tipo: "purificar", descricao: "Remove maldição, cura 15% HP e dá +3 Defesa por 2 turnos" } },
 ];
+
+const POCOES_SPIRE = {
+  pocaoVida:    { id: "pocaoVida",    icone: "🧪", nome: "Poção de Cura",      descricao: "Cura 20 HP instantaneamente" },
+  pocaoEnergia: { id: "pocaoEnergia", icone: "⚡", nome: "Poção de Energia",   descricao: "Ganha +2 Energia neste turno" },
+  pocaoForca:   { id: "pocaoForca",   icone: "💪", nome: "Poção de Força",     descricao: "Ganha +3 Força neste combate" },
+  pocaoFogo:    { id: "pocaoFogo",    icone: "🔥", nome: "Poção Explosiva",    descricao: "Causa 20 de dano ao inimigo" },
+};
 
 const CARTAS_BASE = {
   golpe:         { id: "golpe",         nome: "Golpe",          tipo: "Ataque",     custo: 1, dano: 7,     upgradeDano: 3,                 icone: "⚔️", descricao: "Causa 7 de dano." },
@@ -50,6 +69,7 @@ const CARTAS_BASE = {
   focoArcano:    { id: "focoArcano",    nome: "Canalizar",      tipo: "Habilidade", custo: 0, energiaExtra: 1, comprar: 1, upgradeComprar: 1, icone: "⚡", descricao: "Ganha +1 Energia e compra 1 carta." },
   espinhos:      { id: "espinhos",      nome: "Manto de Espinhos",tipo: "Poder",    custo: 1, espinhosBonus: 3, upgradeEspinhos: 2,       icone: "🌵", descricao: "Poder: Devolve 3 de dano ao ser atacado." },
   curaSagrada:   { id: "curaSagrada",   nome: "Luz Restauradora",tipo: "Habilidade",custo: 1, cura: 8,     upgradeCura: 4,                 icone: "✨", descricao: "Cura 8 de HP (Exaustão)." },
+  maldicao:      { id: "maldicao",      nome: "Maldição",       tipo: "Maldição",   custo: 1,                                             icone: "💀", descricao: "Carta inútil que consome espaço na mão." },
 };
 
 // Áreas do jogo: mudam a cada Boss derrotado (a cada 10 rodadas)
@@ -115,76 +135,24 @@ let rolandoDado = false;
 let recompensaEscolhida = false;
 let ultimoDadoNatural = 0;
 let acaoAcampamentoUsada = false;
-let proximoCaminho = null;
 let veioDeBoss = false;
-let ultimoCaminhoTipo = null;
-
-const CAMINHOS_POOL = [
-  {
-    tipo: "emboscada_tesouro",
-    bonusDrop: true,
-    icone: "🔥",
-    nome: "Covil de Elite",
-    descricaoRevelada: "Inimigo com +35% HP e +25% Dano, mas 100% de drop e 2 opções de Relíquia/Equipamento.",
-    descricaoOculta: "Rugidos ecoam de uma câmara guardada por baús antigos...",
-  },
-  {
-    tipo: "altar_sangue",
-    icone: "🩸",
-    nome: "Altar Sangrento",
-    descricaoRevelada: "Sacrifique 20% do HP atual para ganhar +4 Dano no próximo combate e +1 Poção de Vida.",
-    descricaoOculta: "Um altar manchado oferece poder em troca de vitalidade...",
-  },
-  {
-    tipo: "fonte_arcana",
-    icone: "🔮",
-    nome: "Fonte de Mana",
-    descricaoRevelada: "Restaura 50% da Mana Máxima, mas atrai um inimigo mágico (+20% Dano, -15% HP).",
-    descricaoOculta: "Energia arcana pulsa nas pedras, atraindo algo...",
-  },
-  {
-    tipo: "ferreiro_errante",
-    icone: "⚒️",
-    nome: "Forja Abandonada",
-    descricaoRevelada: "Teste d20 + FOR ≥ 11: +2 Dano na arma atual; se falhar, perde 10% HP. Combate normal.",
-    descricaoOculta: "Brasas antigas ainda ardem em uma bigorna solitária...",
-  },
-  {
-    tipo: "atalho_furtivo",
-    icone: "🌑",
-    nome: "Passagem Estreita",
-    descricaoRevelada: "Teste d20 + DES ≥ 12: inimigo com -25% HP; se falhar, começa com Veneno (2 turnos).",
-    descricaoOculta: "Fenda estreita nas rochas, silenciosa e traiçoeira...",
-  },
-  {
-    tipo: "santuario_antigo",
-    raro: true,
-    icone: "✨",
-    nome: "Santuário Esquecido",
-    descricaoRevelada: "Local seguro sem combate: cura 25% HP e entrega 1 Consumível aleatório.",
-    descricaoOculta: "Uma luz serena emana de uma capela intacta...",
-  },
-  {
-    tipo: "arena_sombria",
-    icone: "💀",
-    nome: "Desafio Mortal",
-    descricaoRevelada: "Inimigo com +30% Dano, mas ao derrotá-lo você ganha +1 permanente em um atributo.",
-    descricaoOculta: "Tambores de guerra ecoam em uma arena sombria...",
-  },
-  {
-    tipo: "estrada_velha",
-    icone: "🧭",
-    nome: "Estrada Antiga",
-    descricaoRevelada: "Combate padrão da rodada, com +50% de chance de dropar consumíveis extras.",
-    descricaoOculta: "Estrada antiga marcada por caravanas perdidas...",
-  },
-];
+let mapaAto = [];
+let andarAtual = -1;
+let noAtualIndex = -1;
+let tipoCombateAtual = "normal";
+let mensagemMapa = "";
 
 // ===== Funções auxiliares =====
 
 function mostrarTela(id) {
   document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
   document.getElementById(id).classList.add("ativa");
+  const topBar = document.getElementById("top-bar");
+  if (topBar) {
+    const esconder = id === "tela-inicial" || id === "tela-derrota" || !jogador;
+    topBar.classList.toggle("oculto", esconder);
+    if (!esconder) atualizarTopBar();
+  }
 }
 
 function registrar(mensagem) {
@@ -224,36 +192,26 @@ function aplicarVisualDaArea(area) {
   document.documentElement.style.setProperty("--cor-area", area.cor);
 }
 
-function criarInimigo(numeroRodada) {
+function criarInimigo(numeroRodada, tipoSala = "normal") {
   const area = obterArea(numeroRodada);
   let hp = 52 + (numeroRodada - 1) * 13;
   let dano = 11 + Math.floor((numeroRodada - 1) * 2.3);
   let defesa = Math.floor((numeroRodada - 1) / 3);
 
-  if (proximoCaminho) {
-    if (proximoCaminho.tipo === "emboscada_tesouro" || proximoCaminho.tipo === "perigoso") {
-      hp = Math.round(hp * 1.35);
-      dano = Math.round(dano * 1.25);
-    } else if (proximoCaminho.tipo === "fonte_arcana") {
-      hp = Math.round(hp * 0.85);
-      dano = Math.round(dano * 1.2);
-    } else if (proximoCaminho.tipo === "atalho_furtivo" && proximoCaminho.enfraquecido) {
-      hp = Math.round(hp * 0.75);
-    } else if (proximoCaminho.tipo === "atalho") {
-      hp = Math.round(hp * 0.85);
-    } else if (proximoCaminho.tipo === "arena_sombria") {
-      dano = Math.round(dano * 1.3);
-    }
+  if (tipoSala === "elite") {
+    hp = Math.round(hp * 1.35);
+    dano = Math.round(dano * 1.25);
+    return { nome: "🔥 " + area.inimigo + " Elite", hp: hp, hpMaximo: hp, dano: dano, defesa: defesa + 1, boss: false, elite: true, defendendo: false };
   }
 
-  if (ehRodadaDeBoss(numeroRodada)) {
+  if (tipoSala === "boss" || ehRodadaDeBoss(numeroRodada)) {
     hp = Math.round(hp * 4.5);
     dano = Math.floor(dano * 1.7);
     defesa += 3;
-    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: true, defendendo: false };
+    return { nome: "👑 " + area.boss, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: true, elite: false, defendendo: false };
   }
 
-  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: false, defendendo: false };
+  return { nome: area.inimigo, hp: hp, hpMaximo: hp, dano: dano, defesa: defesa, boss: false, elite: false, defendendo: false };
 }
 
 function curarJogador(quantidade) {
@@ -379,7 +337,7 @@ const RECORDES_KEY = "roguelike_rpg_recordes_v1";
 
 function salvarProgresso() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ jogador, rodada, proximoCaminho }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ jogador, rodada, mapaAto, andarAtual, noAtualIndex }));
   } catch (e) {}
 }
 
@@ -478,17 +436,7 @@ const RELIQUIAS_POOL = [
 
 function escolherClasse(classe) {
   const manaMax = classe.mana + classe.atributos.inteligencia * 5;
-  const baralhoInicial = [
-    { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe }, { ...CARTAS_BASE.golpe },
-    { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender }, { ...CARTAS_BASE.defender },
-  ];
-  if (classe.nome === "Guerreiro" || classe.nome === "Anão") {
-    baralhoInicial.push({ ...CARTAS_BASE.golpePesado }, { ...CARTAS_BASE.golpePesado });
-  } else if (classe.nome === "Elfo" || classe.nome === "Druida") {
-    baralhoInicial.push({ ...CARTAS_BASE.tiroRapido }, { ...CARTAS_BASE.tiroRapido });
-  } else {
-    baralhoInicial.push({ ...CARTAS_BASE.bolaFogo }, { ...CARTAS_BASE.muralha });
-  }
+  const baralhoInicial = (classe.deckInicial || []).map(id => ({ ...CARTAS_BASE[id] }));
 
   jogador = {
     classe: classe,
@@ -496,8 +444,9 @@ function escolherClasse(classe) {
     arma: { ...classe.arma },
     armadura: null,
     acessorio: null,
-    reliquias: [],
+    reliquias: classe.reliquiaInicial ? [{ ...classe.reliquiaInicial }] : [],
     mochila: { pocaoVida: 1 }, // começa com 1 Poção de Vida na mochila
+    pocoes: ["pocaoVida", null, null],
     addons: { bonusMultiplicador: 0, reducaoCusto: 0 },
     hp: classe.hp,
     hpMaximo: classe.hp,
@@ -514,7 +463,7 @@ function escolherClasse(classe) {
     veneno: 0,         // turnos restantes de veneno/sangramento
     buffs: { forca: 0, defesa: 0, criticoGarantido: false, pelePedra: 0, escudo: 0, regen: 0 },
     combateBuffs: { forca: 0, espinhos: 0 },
-    ouro: 50,
+    ouro: 99,
     baralho: baralhoInicial,
     energiaMax: 3,
     energia: 3,
@@ -524,7 +473,9 @@ function escolherClasse(classe) {
     descarte: [],
   };
   rodada = 1;
-  iniciarCombate();
+  mensagemMapa = "Escolha um nó inicial na base da Torre para começar!";
+  gerarMapaAto();
+  abrirMapa();
 }
 
 function modificadorDano() {
@@ -1171,7 +1122,8 @@ function comprarCartas(qtd) {
 }
 
 function iniciarTurnoJogador() {
-  jogador.bloqueio = 0;
+  const temBastiao = jogador.reliquias && jogador.reliquias.some(r => r.id === "bastiãoPedra");
+  jogador.bloqueio = temBastiao ? Math.min(6, jogador.bloqueio || 0) : 0;
   jogador.energia = jogador.energiaMax;
   comprarCartas(5);
   atualizarCombate();
@@ -1288,9 +1240,10 @@ async function jogarCarta(indice) {
   atualizarCombate();
 }
 
-function iniciarCombate() {
+function iniciarCombate(tipoSala = "normal") {
+  tipoCombateAtual = tipoSala;
   salvarProgresso();
-  inimigo = criarInimigo(rodada);
+  inimigo = criarInimigo(rodada, tipoSala);
   inimigo.vulneravel = 0;
   inimigo.veneno = 0;
   combateAtivo = true;
@@ -1328,6 +1281,25 @@ function iniciarCombate() {
   if (dadoTextoEl) dadoTextoEl.textContent = "Escolha uma ação para rolar o d20";
   registrar(inimigo.boss ? `⚠️ BOSS: ${inimigo.nome} apareceu!` : `${inimigo.nome} aparece!`);
   iniciarTurnoJogador();
+
+  const temReliquia = id => jogador.reliquias && jogador.reliquias.some(r => r.id === id);
+  if (temReliquia("sementeVida")) {
+    inimigo.veneno = (inimigo.veneno || 0) + 2;
+    registrar("🌿 Semente Ancestral aplicou 2 de Veneno no inimigo!");
+  }
+  if (temReliquia("brasaoLuz")) {
+    jogador.bloqueio += 5;
+    registrar("🛡️ Brasão Sagrado concedeu +5 de Bloqueio inicial!");
+  }
+  if (temReliquia("nucleoArcano")) {
+    jogador.energia += 1;
+    registrar("🔮 Núcleo Rachado concedeu +1 Energia no 1º turno!");
+  }
+  if (temReliquia("anelSerpente")) {
+    comprarCartas(2);
+    registrar("🐍 Anel da Víbora comprou +2 cartas no 1º turno!");
+  }
+  atualizarCombate();
   mostrarTela("tela-combate");
 }
 
@@ -1383,6 +1355,7 @@ function atualizarCombate() {
   renderizarMao();
   atualizarArena();
   atualizarBotoesDeAcao();
+  atualizarTopBar();
 }
 
 function atualizarBotoesDeAcao() {
@@ -1903,22 +1876,34 @@ function vencer() {
 
   const curaBase = curarJogador(jogador.hpMaximo * CURA_POR_VITORIA);
   const curaVampiro = jogador.reliquias.some(r => r.id === "amuletoVampiro") ? curarJogador(5) : 0;
-  const cura = curaBase + curaVampiro;
+  const curaSangue = jogador.reliquias.some(r => r.id === "sangueArdente") ? curarJogador(6) : 0;
+  const cura = curaBase + curaVampiro + curaSangue;
   const manaExtra = jogador.reliquias.some(r => r.id === "caliceArcano") ? 6 : 0;
   const manaRec = recuperarMana(REGEN_MANA_TURNO + manaExtra);
 
   jogador.bonusDanoCaminho = 0;
 
-  const ouroGanho = (inimigo.boss ? 45 : 15) + Math.floor(Math.random() * 10);
+  const ouroGanho = (inimigo.boss ? 45 : inimigo.elite ? 28 : 15) + Math.floor(Math.random() * 10);
   jogador.ouro = (jogador.ouro || 0) + ouroGanho;
 
   let texto = `Você derrotou ${inimigo.nome} na Rodada ${rodada}! ` +
     `(+${cura} HP, +${manaRec} Mana, +${ouroGanho} 💰 Ouro)`;
-  if (inimigo.boss) {
-    texto += ` Nova área liberada: ${obterArea(rodada + 1).nome}!`;
-    const relBoss = gerarReliquia();
-    if (relBoss) {
-      const rel = relBoss.reliquia;
+
+  if (Math.random() < 0.40 && jogador.pocoes) {
+    const slotLivre = jogador.pocoes.indexOf(null);
+    if (slotLivre !== -1) {
+      const chaves = Object.keys(POCOES_SPIRE);
+      const pid = chaves[Math.floor(Math.random() * chaves.length)];
+      jogador.pocoes[slotLivre] = pid;
+      const pocao = POCOES_SPIRE[pid];
+      texto += ` Poção encontrada: ${pocao.icone} ${pocao.nome}!`;
+    }
+  }
+
+  if (inimigo.boss || tipoCombateAtual === "elite") {
+    const relGanha = gerarReliquia();
+    if (relGanha) {
+      const rel = relGanha.reliquia;
       jogador.reliquias.push(rel);
       if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
       else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
@@ -1927,30 +1912,16 @@ function vencer() {
       texto += ` Relíquia obtida: ${rel.icone} ${rel.nome}!`;
     }
   }
-  if (proximoCaminho && proximoCaminho.tipo === "arena_sombria") {
-    const attrs = [
-      { chave: "forca", nome: "FOR" },
-      { chave: "destreza", nome: "DES" },
-      { chave: "inteligencia", nome: "INT" },
-      { chave: "percepcao", nome: "PER" },
-    ];
-    const escolhido = attrs[Math.floor(Math.random() * attrs.length)];
-    jogador.atributos[escolhido.chave] += 1;
-    if (escolhido.chave === "inteligencia") {
-      jogador.manaMaximo += 5;
-      jogador.mana += 5;
-    }
-    texto += ` 💀 Desafio Mortal concluído: +1 ${escolhido.nome} permanente!`;
-  } else if (proximoCaminho && proximoCaminho.tipo === "estrada_velha" && Math.random() < 0.5) {
-    const chaves = Object.keys(CONSUMIVEIS);
-    const item = CONSUMIVEIS[chaves[Math.floor(Math.random() * chaves.length)]];
-    jogador.mochila[item.id] = (jogador.mochila[item.id] || 0) + 1;
-    texto += ` 🧭 Saque extra na Estrada Antiga: +1 ${item.icone} ${item.nome}!`;
-  }
-  document.getElementById("texto-vitoria").textContent = texto;
 
+  if (inimigo.boss) {
+    texto += ` Nova área liberada: ${obterArea(rodada + 1).nome}!`;
+    gerarMapaAto();
+    mensagemMapa = `👑 Boss derrotado! Bem-vindo(a) à área: ${obterArea(rodada + 1).nome}.`;
+  }
+
+  document.getElementById("texto-vitoria").textContent = texto;
+  atualizarTopBar();
   montarRecompensas(inimigo.boss);
-  proximoCaminho = null;
   setTimeout(() => mostrarTela("tela-vitoria"), 600);
 }
 
@@ -2096,7 +2067,7 @@ function montarRecompensas(deBoss) {
   const lista = document.getElementById("lista-recompensas");
   lista.innerHTML = "";
 
-  const poolCartas = Object.values(CARTAS_BASE).filter(c => c.id !== "golpe" && c.id !== "defender");
+  const poolCartas = Object.values(CARTAS_BASE).filter(c => c.id !== "golpe" && c.id !== "defender" && c.id !== "maldicao");
   const opcoes = sortear(poolCartas, 3);
 
   opcoes.forEach(carta => {
@@ -2155,78 +2126,515 @@ function perder() {
 function proximaRodada() {
   if (!recompensaEscolhida) return;
   document.getElementById("resumo-jogador").textContent = "";
-  abrirTelaJornada();
+  abrirMapa();
 }
 
-function atualizarStatusJornada() {
-  document.getElementById("jornada-status").textContent =
-    `❤️ ${jogador.hp}/${jogador.hpMaximo} | 💧 ${jogador.mana}/${jogador.manaMaximo} | 💰 ${jogador.ouro || 0} Ouro | ` +
-    `💪 FOR ${jogador.atributos.forca} | 🏹 DES ${jogador.atributos.destreza} | 🔮 INT ${jogador.atributos.inteligencia} | 👁️ PER ${jogador.atributos.percepcao}`;
+function atualizarTopBar() {
+  if (!jogador) return;
+  const areaNum = Math.floor((Math.max(1, rodada) - 1) / 12) + 1;
+  const andarExibido = Math.max(0, andarAtual + 1);
+  document.getElementById("top-classe").textContent = `${jogador.classe.icone} ${jogador.classe.nome}`;
+  document.getElementById("top-hp").textContent = `❤️ ${jogador.hp}/${jogador.hpMaximo}`;
+  document.getElementById("top-ouro").textContent = `💰 ${jogador.ouro || 0}`;
+  document.getElementById("top-andar").textContent = `🗺️ Ato ${areaNum} — Andar ${andarExibido}/12`;
+
+  const pocoesEl = document.getElementById("top-pocoes");
+  if (pocoesEl) {
+    pocoesEl.innerHTML = "";
+    const slots = jogador.pocoes || [null, null, null];
+    slots.forEach((pid, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-pocao-slot" + (pid ? "" : " vazio");
+      if (pid && POCOES_SPIRE[pid]) {
+        const p = POCOES_SPIRE[pid];
+        btn.textContent = p.icone;
+        btn.title = `${p.nome}: ${p.descricao}`;
+        btn.disabled = !combateAtivo;
+        btn.addEventListener("click", () => usarPocaoRapida(idx));
+      } else {
+        btn.textContent = "▫";
+        btn.title = "Slot de Poção Vazio";
+        btn.disabled = true;
+      }
+      pocoesEl.appendChild(btn);
+    });
+  }
+
+  const relEl = document.getElementById("top-reliquias");
+  relEl.innerHTML = "";
+  (jogador.reliquias || []).forEach(r => {
+    const span = document.createElement("span");
+    span.textContent = r.icone;
+    span.title = `${r.nome}: ${r.descricao}`;
+    relEl.appendChild(span);
+  });
 }
 
-function abrirTelaJornada() {
+function usarPocaoRapida(indice) {
+  if (!combateAtivo || rolandoDado || !jogador.pocoes) return;
+  const pid = jogador.pocoes[indice];
+  const pocao = pid && POCOES_SPIRE[pid];
+  if (!pocao) return;
+
+  jogador.pocoes[indice] = null;
+
+  if (pid === "pocaoVida") {
+    const curado = curarJogador(20);
+    criarAura("cura");
+    mostrarNumeroFlutuante("jogador", `+${curado} HP`, "cura");
+    registrar(`🧪 ${pocao.nome}: curou ${curado} HP!`);
+  } else if (pid === "pocaoEnergia") {
+    jogador.energia += 2;
+    mostrarNumeroFlutuante("jogador", "+2 ⚡", "esquiva");
+    registrar(`⚡ ${pocao.nome}: ganhou +2 Energia!`);
+  } else if (pid === "pocaoForca") {
+    jogador.combateBuffs = jogador.combateBuffs || { forca: 0, espinhos: 0 };
+    jogador.combateBuffs.forca += 3;
+    criarAura("cura");
+    registrar(`💪 ${pocao.nome}: ganhou +3 Força neste combate!`);
+  } else if (pid === "pocaoFogo") {
+    mostrarNumeroFlutuante("inimigo", "-20 🔥", "critico");
+    registrar(`🔥 ${pocao.nome}: causou 20 de dano em ${inimigo.nome}!`);
+    if (causarDano(20)) {
+      atualizarTopBar();
+      return;
+    }
+  }
+
+  atualizarCombate();
+  atualizarTopBar();
+}
+
+function sortearTipoNo() {
+  const r = Math.random();
+  if (r < 0.45) return { tipo: "monstro", icone: "⚔️", rotulo: "Monstro" };
+  if (r < 0.65) return { tipo: "evento",  icone: "❓", rotulo: "Evento" };
+  if (r < 0.80) return { tipo: "elite",   icone: "🔥", rotulo: "Elite" };
+  if (r < 0.90) return { tipo: "mercador",icone: "💰", rotulo: "Mercador" };
+  return { tipo: "fogueira", icone: "⛺", rotulo: "Fogueira" };
+}
+
+function gerarMapaAto() {
+  mapaAto = [];
+  andarAtual = -1;
+  noAtualIndex = -1;
+
+  for (let andar = 0; andar <= 10; andar++) {
+    const qtdNos = Math.random() < 0.5 ? 2 : 3;
+    const linha = [];
+    for (let col = 0; col < qtdNos; col++) {
+      let info;
+      if (andar === 0) info = { tipo: "monstro", icone: "⚔️", rotulo: "Monstro" };
+      else if (andar === 5) info = { tipo: "tesouro", icone: "📦", rotulo: "Tesouro" };
+      else if (andar === 10) info = { tipo: "fogueira", icone: "⛺", rotulo: "Fogueira" };
+      else info = sortearTipoNo();
+
+      linha.push({
+        id: `a${andar}-c${col}`,
+        andar,
+        col,
+        tipo: info.tipo,
+        icone: info.icone,
+        rotulo: info.rotulo,
+        conexoes: [],
+        visitado: false,
+      });
+    }
+    mapaAto.push(linha);
+  }
+
+  // Andar 11: Boss único
+  mapaAto.push([
+    { id: "a11-c0", andar: 11, col: 0, tipo: "boss", icone: "👑", rotulo: "Boss", conexoes: [], visitado: false },
+  ]);
+
+  // Conecta cada andar (0..9) ao andar seguinte garantindo que todos recebam ao menos 1 conexão
+  for (let andar = 0; andar < 10; andar++) {
+    const atual = mapaAto[andar];
+    const prox = mapaAto[andar + 1];
+    const recebidos = new Set();
+
+    atual.forEach((no, idx) => {
+      const alvoPrincipal = Math.min(prox.length - 1, Math.round((idx / Math.max(1, atual.length - 1)) * (prox.length - 1)));
+      no.conexoes.push(alvoPrincipal);
+      recebidos.add(alvoPrincipal);
+
+      const vizinho = alvoPrincipal + (Math.random() < 0.5 ? 1 : -1);
+      if (vizinho >= 0 && vizinho < prox.length && Math.random() < 0.65 && !no.conexoes.includes(vizinho)) {
+        no.conexoes.push(vizinho);
+        recebidos.add(vizinho);
+      }
+    });
+
+    prox.forEach((_, idxProx) => {
+      if (!recebidos.has(idxProx)) {
+        const maisProximo = Math.min(atual.length - 1, Math.round((idxProx / Math.max(1, prox.length - 1)) * (atual.length - 1)));
+        if (!atual[maisProximo].conexoes.includes(idxProx)) {
+          atual[maisProximo].conexoes.push(idxProx);
+        }
+      }
+    });
+  }
+
+  // Andar 10 conecta todos os nós ao Boss único do Andar 11
+  mapaAto[10].forEach(no => {
+    no.conexoes = [0];
+  });
+}
+
+function abrirMapa() {
+  if (!mapaAto || mapaAto.length === 0) gerarMapaAto();
+
+  document.getElementById("mapa-area").textContent = `📍 ${obterArea(rodada).nome}`;
+  const avisoEl = document.getElementById("mapa-aviso");
+  if (avisoEl) {
+    avisoEl.textContent = mensagemMapa || "Escolha um nó conectado ao seu caminho atual para subir rumo ao Boss:";
+    mensagemMapa = "";
+  }
+
+  const arvore = document.getElementById("mapa-arvore");
+  arvore.innerHTML = "";
+
+  const proxAndar = andarAtual + 1;
+  const conexoesPermitidas = andarAtual === -1
+    ? null
+    : (mapaAto[andarAtual]?.[noAtualIndex]?.conexoes || []);
+
+  mapaAto.forEach((nosDoAndar, idxAndar) => {
+    const linhaEl = document.createElement("div");
+    linhaEl.className = "mapa-andar";
+
+    nosDoAndar.forEach((no, idxCol) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "no-mapa";
+      if (no.visitado) btn.classList.add("visitado");
+
+      const disponivel = idxAndar === proxAndar && (andarAtual === -1 || conexoesPermitidas.includes(idxCol));
+      if (disponivel) btn.classList.add("disponivel");
+      btn.disabled = !disponivel;
+
+      btn.innerHTML = `<span>${no.icone}</span><small>${no.rotulo}</small>`;
+      btn.title = `${no.rotulo} (Andar ${idxAndar + 1})`;
+      if (disponivel) {
+        btn.addEventListener("click", () => entrarNoMapa(no));
+      }
+      linhaEl.appendChild(btn);
+    });
+
+    arvore.appendChild(linhaEl);
+  });
+
+  salvarProgresso();
+  mostrarTela("tela-mapa");
+}
+
+function entrarNoMapa(no) {
+  andarAtual = no.andar;
+  noAtualIndex = no.col;
+  no.visitado = true;
+  rodada++;
+  salvarProgresso();
+
+  if (no.tipo === "monstro") {
+    iniciarCombate("normal");
+  } else if (no.tipo === "elite") {
+    iniciarCombate("elite");
+  } else if (no.tipo === "boss") {
+    iniciarCombate("boss");
+  } else if (no.tipo === "fogueira") {
+    abrirFogueira();
+  } else if (no.tipo === "mercador") {
+    abrirMercador();
+  } else if (no.tipo === "tesouro") {
+    const relGanha = gerarReliquia();
+    if (relGanha) {
+      const rel = relGanha.reliquia;
+      jogador.reliquias.push(rel);
+      if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
+      else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
+      else if (rel.id === "botasLeves") jogador.atributos.destreza += 2;
+      else if (rel.id === "cintoTita") { jogador.atributos.forca += 2; jogador.hpMaximo += 15; jogador.hp += 15; }
+      mensagemMapa = `📦 Tesouro encontrado! Você obteve ${rel.icone} ${rel.nome} (${rel.descricao}).`;
+    } else {
+      jogador.ouro = (jogador.ouro || 0) + 50;
+      mensagemMapa = "📦 Baú de Tesouro! Todas as relíquias já foram coletadas — você ganhou +50 💰 Ouro!";
+    }
+    abrirMapa();
+  } else if (no.tipo === "evento") {
+    abrirEvento();
+  }
+}
+
+function abrirFogueira() {
   acaoAcampamentoUsada = false;
-  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia", "btn-forjar-carta"].forEach(id => {
+  ["btn-fogueira-curar", "btn-fogueira-forjar"].forEach(id => {
     document.getElementById(id)?.classList.remove("escolhida", "descartada");
   });
-  document.getElementById("jornada-area").textContent = `📍 ${obterArea(rodada + 1).nome}`;
-  atualizarStatusJornada();
-
-  const blocoAcampamento = document.getElementById("bloco-acampamento");
-  if (veioDeBoss) {
-    blocoAcampamento.classList.remove("oculto");
-    document.getElementById("jornada-resultado").textContent =
-      "👑 Boss derrotado! Você montou um Acampamento seguro antes de entrar na nova área (1 ação disponível).";
-  } else {
-    blocoAcampamento.classList.add("oculto");
-    document.getElementById("jornada-resultado").textContent =
-      "Você saqueou a área. Escolha por qual trilha seguir:";
-  }
-
-  montarCaminhos();
-  salvarProgresso();
-  mostrarTela("tela-jornada");
+  document.getElementById("fogueira-status").textContent =
+    `❤️ ${jogador.hp}/${jogador.hpMaximo} HP | 🃏 Baralho: ${jogador.baralho.length} cartas`;
+  document.getElementById("fogueira-lista-cartas").innerHTML = "";
+  mostrarTela("tela-fogueira");
 }
 
-function montarCaminhos() {
-  const lista = document.getElementById("opcoes-caminhos");
-  lista.innerHTML = "";
+function abrirMercador() {
+  const ouroEl = document.getElementById("mercador-ouro");
+  const itensEl = document.getElementById("mercador-itens");
+  const atualizarMercador = () => {
+    ouroEl.textContent = `💰 Seu Ouro: ${jogador.ouro || 0}`;
+    atualizarTopBar();
+  };
+  atualizarMercador();
+  itensEl.innerHTML = "";
 
-  const percepcaoAlta = jogador.atributos.percepcao >= 4;
-  const disponiveis = CAMINHOS_POOL.filter(c => {
-    if (c.tipo === "santuario_antigo" && ultimoCaminhoTipo === "santuario_antigo") return false;
-    return true;
-  });
-
-  // Santuário Esquecido é raro: se sorteado, tem 45% de chance de ser mantido; senão é substituído
-  let opcoes = sortear(disponiveis, 3);
-  const idxSantuario = opcoes.findIndex(c => c.tipo === "santuario_antigo");
-  if (idxSantuario !== -1 && Math.random() > 0.45) {
-    const reserva = disponiveis.find(c => c.tipo !== "santuario_antigo" && !opcoes.includes(c));
-    if (reserva) opcoes[idxSantuario] = reserva;
-  }
-
-  opcoes.forEach((caminho, index) => {
-    const revelado = percepcaoAlta || index === 0;
-    const descricao = revelado ? caminho.descricaoRevelada : caminho.descricaoOculta;
-
+  const poolCartas = sortear(Object.values(CARTAS_BASE).filter(c => c.id !== "golpe" && c.id !== "defender"), 3);
+  poolCartas.forEach(carta => {
+    const preco = 35 + carta.custo * 15;
     const card = document.createElement("div");
     card.className = "card arma";
     card.tabIndex = 0;
     card.innerHTML = `
-      <div class="icone">${caminho.icone}</div>
-      <h3>${caminho.nome}</h3>
-      <p class="descricao">${descricao}</p>
+      <div class="carta-custo">${carta.custo}</div>
+      <div class="icone">${carta.icone}</div>
+      <h3>${carta.nome}</h3>
+      <p class="bonus">💰 ${preco} Ouro</p>
+      <p class="descricao">${carta.descricao}</p>
     `;
-    card.addEventListener("click", () => seguirCaminho(caminho));
-    card.addEventListener("keydown", evento => {
-      if (evento.key === "Enter" || evento.key === " ") {
-        evento.preventDefault();
-        seguirCaminho(caminho);
+    card.addEventListener("click", () => {
+      if (card.classList.contains("descartada")) return;
+      if ((jogador.ouro || 0) < preco) {
+        ouroEl.textContent = `💰 Ouro insuficiente (${jogador.ouro || 0}/${preco})!`;
+        return;
       }
+      jogador.ouro -= preco;
+      jogador.baralho.push({ ...carta });
+      card.classList.add("descartada");
+      atualizarMercador();
+      ouroEl.textContent = `✅ Comprou ${carta.nome}! 💰 Ouro restante: ${jogador.ouro}`;
     });
-    lista.appendChild(card);
+    itensEl.appendChild(card);
   });
+
+  // Poção de Vida
+  const cardPocao = document.createElement("div");
+  cardPocao.className = "card arma";
+  cardPocao.tabIndex = 0;
+  cardPocao.innerHTML = `
+    <div class="icone">🧪</div>
+    <h3>Poção de Vida</h3>
+    <p class="bonus">💰 25 Ouro</p>
+    <p class="descricao">Adiciona +1 Poção de Vida à mochila</p>
+  `;
+  cardPocao.addEventListener("click", () => {
+    if (cardPocao.classList.contains("descartada")) return;
+    if ((jogador.ouro || 0) < 25) {
+      ouroEl.textContent = `💰 Ouro insuficiente (${jogador.ouro || 0}/25)!`;
+      return;
+    }
+    jogador.ouro -= 25;
+    jogador.mochila.pocaoVida = (jogador.mochila.pocaoVida || 0) + 1;
+    cardPocao.classList.add("descartada");
+    atualizarMercador();
+    ouroEl.textContent = `✅ Comprou Poção de Vida! 💰 Ouro restante: ${jogador.ouro}`;
+  });
+  itensEl.appendChild(cardPocao);
+
+  // Remoção de carta básica
+  const cardRemover = document.createElement("div");
+  cardRemover.className = "card arma";
+  cardRemover.tabIndex = 0;
+  cardRemover.innerHTML = `
+    <div class="icone">🔥</div>
+    <h3>Remover Carta</h3>
+    <p class="bonus">💰 40 Ouro</p>
+    <p class="descricao">Remove 1 Golpe ou Defender básico do baralho</p>
+  `;
+  cardRemover.addEventListener("click", () => {
+    if (cardRemover.classList.contains("descartada")) return;
+    const idxBasica = jogador.baralho.findIndex(c => c.id === "golpe" || c.id === "defender");
+    if (idxBasica === -1) {
+      ouroEl.textContent = "Não há cartas básicas para remover!";
+      return;
+    }
+    if ((jogador.ouro || 0) < 40) {
+      ouroEl.textContent = `💰 Ouro insuficiente (${jogador.ouro || 0}/40)!`;
+      return;
+    }
+    jogador.ouro -= 40;
+    const removida = jogador.baralho.splice(idxBasica, 1)[0];
+    cardRemover.classList.add("descartada");
+    atualizarMercador();
+    ouroEl.textContent = `✅ Removeu ${removida.nome}! 💰 Ouro restante: ${jogador.ouro}`;
+  });
+  itensEl.appendChild(cardRemover);
+
+  mostrarTela("tela-mercador");
+}
+
+const EVENTOS_TORRE = [
+  {
+    titulo: "Santuário Dourado",
+    texto: "Diante de você ergue-se um altar antigo coberto de oferendas de ouro e velas acesas.",
+    opcoes: [
+      {
+        icone: "🙏",
+        nome: "Rezar",
+        descricao: "Recupera 25% do seu HP Máximo",
+        acao: () => {
+          const cura = curarJogador(jogador.hpMaximo * 0.25);
+          return `🙏 Você rezou no Santuário Dourado e recuperou +${cura} HP!`;
+        },
+      },
+      {
+        icone: "💀",
+        nome: "Profanar",
+        descricao: "Ganha +100 Ouro, mas adiciona 1 Maldição (custo 1) ao baralho",
+        acao: () => {
+          jogador.ouro = (jogador.ouro || 0) + 100;
+          jogador.baralho.push({ ...CARTAS_BASE.maldicao });
+          return "💀 Você saqueou +100 💰 Ouro, mas recebeu uma Maldição no baralho!";
+        },
+      },
+    ],
+  },
+  {
+    titulo: "O Forjador Cego",
+    texto: "Um velho ferreiro bate o martelo em uma bigorna fria, guiado apenas pelo som do metal.",
+    opcoes: [
+      {
+        icone: "⚒️",
+        nome: "Forjar (30 Ouro)",
+        descricao: "Paga 30 Ouro para aprimorar (+) 1 carta aleatória do deck",
+        disponivel: () => (jogador.ouro || 0) >= 30 && (jogador.baralho || []).some(c => !c.nome.includes("+")),
+        acao: () => {
+          jogador.ouro -= 30;
+          const melhoraveis = jogador.baralho.filter(c => !c.nome.includes("+"));
+          const escolhida = melhoraveis[Math.floor(Math.random() * melhoraveis.length)];
+          aprimorarCarta(escolhida);
+          return `⚒️ O Forjador Cego aprimorou ${escolhida.nome}!`;
+        },
+      },
+      {
+        icone: "🚶",
+        nome: "Ignorar",
+        descricao: "Agradece e segue pela escadaria",
+        acao: () => "🚶 Você seguiu adiante sem usar a bigorna.",
+      },
+    ],
+  },
+  {
+    titulo: "Altar de Sangue",
+    texto: "Uma taça de obsidiana pulsa com energia antiga, exigindo um tributo vital.",
+    opcoes: [
+      {
+        icone: "🩸",
+        nome: "Sacrificar Sangue",
+        descricao: "Perde 15% do HP Máximo para ganhar 1 Relíquia aleatória",
+        disponivel: () => jogador.hp > Math.max(1, Math.round(jogador.hpMaximo * 0.15)),
+        acao: () => {
+          const custoHp = Math.max(1, Math.round(jogador.hpMaximo * 0.15));
+          jogador.hp = Math.max(1, jogador.hp - custoHp);
+          const relGanha = gerarReliquia();
+          if (relGanha) {
+            const rel = relGanha.reliquia;
+            jogador.reliquias.push(rel);
+            if (rel.id === "olhoFalcao") jogador.atributos.percepcao += 2;
+            else if (rel.id === "tomoAntigo") { jogador.atributos.inteligencia += 2; jogador.manaMaximo += 10; jogador.mana += 10; }
+            else if (rel.id === "botasLeves") jogador.atributos.destreza += 2;
+            else if (rel.id === "cintoTita") { jogador.atributos.forca += 2; jogador.hpMaximo += 15; jogador.hp += 15; }
+            return `🩸 Sacrificou ${custoHp} HP e recebeu ${rel.icone} ${rel.nome}!`;
+          }
+          jogador.ouro = (jogador.ouro || 0) + 60;
+          return `🩸 Sacrificou ${custoHp} HP e recebeu +60 💰 Ouro!`;
+        },
+      },
+      {
+        icone: "🚪",
+        nome: "Recusar",
+        descricao: "Afasta-se do altar sem tocar na taça",
+        acao: () => "🚪 Você recusou o pacto do Altar de Sangue.",
+      },
+    ],
+  },
+  {
+    titulo: "Mercador de Poções",
+    texto: "Uma alquimista encapuzada oferece frascos borbulhantes e rituais de purificação.",
+    opcoes: [
+      {
+        icone: "🧪",
+        nome: "Encher Poções (35 Ouro)",
+        descricao: "Preenche todos os slots vazios de poção por 35 Ouro",
+        disponivel: () => (jogador.ouro || 0) >= 35 && (jogador.pocoes || []).includes(null),
+        acao: () => {
+          jogador.ouro -= 35;
+          const chaves = Object.keys(POCOES_SPIRE);
+          let qtd = 0;
+          jogador.pocoes = jogador.pocoes.map(p => {
+            if (p !== null) return p;
+            qtd++;
+            return chaves[Math.floor(Math.random() * chaves.length)];
+          });
+          return `🧪 Comprou ${qtd} poção(ões) rápida(s) por 35 💰 Ouro!`;
+        },
+      },
+      {
+        icone: "🔥",
+        nome: "Remover Carta (25 Ouro)",
+        descricao: "Remove 1 carta aleatória do baralho por 25 Ouro",
+        disponivel: () => (jogador.ouro || 0) >= 25 && (jogador.baralho || []).length > 4,
+        acao: () => {
+          jogador.ouro -= 25;
+          const idx = Math.floor(Math.random() * jogador.baralho.length);
+          const removida = jogador.baralho.splice(idx, 1)[0];
+          return `🔥 Removeu ${removida.nome} do baralho por 25 💰 Ouro!`;
+        },
+      },
+      {
+        icone: "👋",
+        nome: "Sair",
+        descricao: "Deixa a barraca da alquimista",
+        acao: () => "👋 Você seguiu caminho sem negociar.",
+      },
+    ],
+  },
+];
+
+function abrirEvento() {
+  const evento = EVENTOS_TORRE[Math.floor(Math.random() * EVENTOS_TORRE.length)];
+  document.getElementById("evento-titulo").textContent = evento.titulo;
+  document.getElementById("evento-texto").textContent = evento.texto;
+
+  const opcoesEl = document.getElementById("evento-opcoes");
+  opcoesEl.innerHTML = "";
+
+  evento.opcoes.forEach(op => {
+    const pode = !op.disponivel || op.disponivel();
+    const card = document.createElement("div");
+    card.className = "card arma" + (pode ? "" : " descartada");
+    card.tabIndex = pode ? 0 : -1;
+    card.innerHTML = `
+      <div class="icone">${op.icone}</div>
+      <h3>${op.nome}</h3>
+      <p class="descricao">${op.descricao}</p>
+    `;
+    if (pode) {
+      const escolher = () => {
+        mensagemMapa = op.acao();
+        abrirMapa();
+      };
+      card.addEventListener("click", escolher);
+      card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          escolher();
+        }
+      });
+    }
+    opcoesEl.appendChild(card);
+  });
+
+  mostrarTela("tela-evento");
 }
 
 function aprimorarCarta(carta) {
@@ -2250,154 +2658,6 @@ function aprimorarCarta(carta) {
   if (carta.espinhosBonus) partes.push(`Poder: Devolve ${carta.espinhosBonus} de dano ao ser atacado`);
   if (carta.cura) partes.push(`Cura ${carta.cura} de HP (Exaustão)`);
   if (partes.length > 0) carta.descricao = partes.join(" e ") + ".";
-}
-
-function executarAcaoAcampamento(tipo, cardEl) {
-  if (acaoAcampamentoUsada) return;
-  acaoAcampamentoUsada = true;
-
-  ["btn-descansar", "btn-treinar-fisico", "btn-treinar-magia", "btn-forjar-carta"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.classList.add(el === cardEl ? "escolhida" : "descartada");
-  });
-
-  const d20 = Math.floor(Math.random() * 20) + 1;
-  const resEl = document.getElementById("jornada-resultado");
-
-  if (tipo === "descansar") {
-    const cura = curarJogador(jogador.hpMaximo * 0.60);
-    const manaRec = recuperarMana(jogador.manaMaximo * 0.50);
-    resEl.textContent = `⛺ Descanso seguro pós-Boss! +${cura} HP e +${manaRec} Mana.`;
-  } else if (tipo === "fisico") {
-    const usaForca = jogador.atributos.forca >= jogador.atributos.destreza;
-    const chave = usaForca ? "forca" : "destreza";
-    const nomeAttr = usaForca ? "FOR" : "DES";
-    const bonus = jogador.atributos[chave];
-    const total = d20 + bonus;
-    if (total >= 12) {
-      jogador.atributos[chave] += 1;
-      resEl.textContent = `💪 Treino bem-sucedido (d20: ${d20} + ${bonus} ${nomeAttr} = ${total})! +1 ${nomeAttr} permanente.`;
-    } else {
-      resEl.textContent = `😓 Treino cansativo (d20: ${d20} + ${bonus} ${nomeAttr} = ${total}), mas sem evolução desta vez.`;
-    }
-  } else if (tipo === "magia") {
-    const bonus = jogador.atributos.inteligencia;
-    const total = d20 + bonus;
-    if (total >= 12) {
-      jogador.atributos.inteligencia += 1;
-      jogador.manaMaximo += 5;
-      jogador.mana += 5;
-      resEl.textContent = `📖 Meditação profunda (d20: ${d20} + ${bonus} INT = ${total})! +1 INT e +5 Mana Máx.`;
-    } else {
-      resEl.textContent = `🌫️ Mente dispersa (d20: ${d20} + ${bonus} INT = ${total}), sem avanço desta vez.`;
-    }
-  } else if (tipo === "forjar") {
-    const melhoraveis = (jogador.baralho || []).filter(c => !c.nome.includes("+"));
-    if (melhoraveis.length === 0) {
-      resEl.textContent = "⚒️ Todas as cartas do seu baralho já estão aprimoradas!";
-      atualizarStatusJornada();
-      return;
-    }
-
-    resEl.textContent = "⚒️ Escolha abaixo qual carta do seu baralho deseja aprimorar:";
-    const lista = document.getElementById("opcoes-caminhos");
-    lista.innerHTML = "";
-    melhoraveis.forEach(carta => {
-      const card = document.createElement("div");
-      card.className = "card arma";
-      card.tabIndex = 0;
-      card.innerHTML = `
-        <div class="carta-custo">${carta.custo}</div>
-        <div class="icone">${carta.icone}</div>
-        <h3>${carta.nome}</h3>
-        <p class="bonus">${carta.tipo}</p>
-        <p class="descricao">${carta.descricao}</p>
-      `;
-      const escolher = () => {
-        aprimorarCarta(carta);
-        resEl.textContent = `⚒️ ${carta.nome} aprimorada! Escolha o próximo caminho:`;
-        atualizarStatusJornada();
-        montarCaminhos();
-      };
-      card.addEventListener("click", escolher);
-      card.addEventListener("keydown", evento => {
-        if (evento.key === "Enter" || evento.key === " ") {
-          evento.preventDefault();
-          escolher();
-        }
-      });
-      lista.appendChild(card);
-    });
-    return;
-  }
-
-  atualizarStatusJornada();
-}
-
-function seguirCaminho(caminho) {
-  veioDeBoss = false;
-  ultimoCaminhoTipo = caminho.tipo;
-  rodada++;
-
-  if (caminho.tipo === "santuario_antigo" || caminho.tipo === "santuario") {
-    const cura = curarJogador(jogador.hpMaximo * 0.25);
-    const chaves = Object.keys(CONSUMIVEIS);
-    const item = CONSUMIVEIS[chaves[Math.floor(Math.random() * chaves.length)]];
-    jogador.mochila[item.id] = (jogador.mochila[item.id] || 0) + 1;
-    abrirTelaJornada();
-    document.getElementById("jornada-resultado").textContent =
-      `✨ Santuário Esquecido: +${cura} HP e +1 ${item.icone} ${item.nome}!`;
-    return;
-  }
-
-  let msgEntrada = "";
-  let venenoInicial = 0;
-  let caminhoAplicado = { ...caminho };
-
-  if (caminho.tipo === "altar_sangue") {
-    const sacrificio = Math.max(1, Math.floor(jogador.hp * 0.20));
-    jogador.hp = Math.max(1, jogador.hp - sacrificio);
-    jogador.bonusDanoCaminho = 4;
-    jogador.mochila.pocaoVida = (jogador.mochila.pocaoVida || 0) + 1;
-    msgEntrada = `🩸 Altar Sangrento: sacrificou ${sacrificio} HP para ganhar +4 Dano neste combate e +1 Poção de Vida!`;
-  } else if (caminho.tipo === "fonte_arcana") {
-    const manaRec = recuperarMana(jogador.manaMaximo * 0.50);
-    msgEntrada = `🔮 Fonte de Mana: recuperou ${manaRec} Mana, mas atraiu um inimigo mágico!`;
-  } else if (caminho.tipo === "ferreiro_errante") {
-    const d20 = Math.floor(Math.random() * 20) + 1;
-    const total = d20 + jogador.atributos.forca;
-    if (total >= 11) {
-      jogador.arma.bonus += 2;
-      msgEntrada = `⚒️ Forja Abandonada (d20: ${d20} + ${jogador.atributos.forca} FOR = ${total}): sua arma ganhou +2 Dano!`;
-    } else {
-      const danoForja = Math.max(1, Math.round(jogador.hpMaximo * 0.10));
-      jogador.hp = Math.max(1, jogador.hp - danoForja);
-      msgEntrada = `⚒️ Forja Abandonada (d20: ${d20} + ${jogador.atributos.forca} FOR = ${total}): faíscas causaram ${danoForja} de dano!`;
-    }
-  } else if (caminho.tipo === "atalho_furtivo") {
-    const d20 = Math.floor(Math.random() * 20) + 1;
-    const total = d20 + jogador.atributos.destreza;
-    if (total >= 12) {
-      caminhoAplicado.enfraquecido = true;
-      msgEntrada = `🌑 Passagem Estreita (d20: ${d20} + ${jogador.atributos.destreza} DES = ${total}): você surpreendeu o inimigo (-25% HP)!`;
-    } else {
-      venenoInicial = 2;
-      msgEntrada = `🌑 Passagem Estreita (d20: ${d20} + ${jogador.atributos.destreza} DES = ${total}): armadilha tóxica! Você começa com Veneno (2 turnos).`;
-    }
-  } else if (caminho.tipo === "atalho" && Math.random() < 0.40) {
-    const danoEmboscada = Math.round(jogador.hpMaximo * 0.10);
-    jogador.hp = Math.max(1, jogador.hp - danoEmboscada);
-    msgEntrada = "⚠️ Você sofreu uma emboscada no atalho!";
-  }
-
-  proximoCaminho = caminhoAplicado;
-  iniciarCombate();
-
-  if (venenoInicial > 0) {
-    jogador.veneno = venenoInicial;
-    atualizarCombate();
-  }
-  if (msgEntrada) registrar(msgEntrada);
 }
 
 function reiniciar() {
@@ -2425,36 +2685,74 @@ document.getElementById("btn-pular-carta")?.addEventListener("click", () => {
   document.getElementById("btn-pular-carta").disabled = true;
   document.getElementById("resumo-jogador").textContent =
     `⏭️ Carta pulada (+10 💰 Ouro)! Total: ${jogador.ouro} Ouro | 🃏 Baralho: ${jogador.baralho.length} cartas`;
+  atualizarTopBar();
   document.getElementById("btn-proxima").disabled = false;
 });
 document.getElementById("btn-proxima").addEventListener("click", proximaRodada);
 document.getElementById("btn-reiniciar").addEventListener("click", reiniciar);
+document.getElementById("btn-sair-mercador")?.addEventListener("click", abrirMapa);
 document.getElementById("btn-continuar").addEventListener("click", () => {
   try {
     const dados = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (!dados || !dados.jogador) return;
     jogador = dados.jogador;
     rodada = dados.rodada || 1;
-    proximoCaminho = dados.proximoCaminho || null;
-    if (rodada > 1) abrirTelaJornada();
-    else iniciarCombate();
+    mapaAto = dados.mapaAto || [];
+    andarAtual = typeof dados.andarAtual === "number" ? dados.andarAtual : -1;
+    noAtualIndex = typeof dados.noAtualIndex === "number" ? dados.noAtualIndex : -1;
+    abrirMapa();
   } catch (e) {}
 });
 
-[
-  ["btn-descansar", "descansar"],
-  ["btn-treinar-fisico", "fisico"],
-  ["btn-treinar-magia", "magia"],
-  ["btn-forjar-carta", "forjar"],
-].forEach(([id, tipo]) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.addEventListener("click", () => executarAcaoAcampamento(tipo, el));
-  el.addEventListener("keydown", evento => {
-    if (evento.key === "Enter" || evento.key === " ") {
-      evento.preventDefault();
-      executarAcaoAcampamento(tipo, el);
-    }
+document.getElementById("btn-fogueira-curar")?.addEventListener("click", () => {
+  if (acaoAcampamentoUsada) return;
+  acaoAcampamentoUsada = true;
+  const cura = curarJogador(jogador.hpMaximo * 0.35);
+  mensagemMapa = `⛺ Fogueira: você descansou e recuperou +${cura} HP!`;
+  abrirMapa();
+});
+
+document.getElementById("btn-fogueira-forjar")?.addEventListener("click", () => {
+  if (acaoAcampamentoUsada) return;
+  const melhoraveis = (jogador.baralho || []).filter(c => !c.nome.includes("+"));
+  const lista = document.getElementById("fogueira-lista-cartas");
+  if (melhoraveis.length === 0) {
+    acaoAcampamentoUsada = true;
+    mensagemMapa = "⚒️ Todas as cartas do seu baralho já estão aprimoradas!";
+    abrirMapa();
+    return;
+  }
+
+  document.getElementById("btn-fogueira-forjar").classList.add("escolhida");
+  document.getElementById("btn-fogueira-curar").classList.add("descartada");
+  document.getElementById("fogueira-status").textContent = "⚒️ Escolha qual carta deseja aprimorar (+):";
+  lista.innerHTML = "";
+  melhoraveis.forEach(carta => {
+    const card = document.createElement("div");
+    card.className = "card arma";
+    card.tabIndex = 0;
+    card.innerHTML = `
+      <div class="carta-custo">${carta.custo}</div>
+      <div class="icone">${carta.icone}</div>
+      <h3>${carta.nome}</h3>
+      <p class="bonus">${carta.tipo}</p>
+      <p class="descricao">${carta.descricao}</p>
+    `;
+    const escolher = () => {
+      if (acaoAcampamentoUsada) return;
+      acaoAcampamentoUsada = true;
+      aprimorarCarta(carta);
+      mensagemMapa = `⚒️ ${carta.nome} aprimorada na fogueira!`;
+      abrirMapa();
+    };
+    card.addEventListener("click", escolher);
+    card.addEventListener("keydown", evento => {
+      if (evento.key === "Enter" || evento.key === " ") {
+        evento.preventDefault();
+        escolher();
+      }
+    });
+    lista.appendChild(card);
   });
 });
 
